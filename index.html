@@ -14,6 +14,46 @@
 .total-row.sub .v{color:#475569;font-size:13px}
 .total-row.disc{font-weight:800;color:#15803d;font-size:12.5px;border-top:0;padding-top:2px;margin-top:2px}
 .total-row.disc .v{color:#15803d;font-size:13.5px}
+
+/* ===== printable QR sheet (A6) ===== */
+.qrsheet-chooser{width:100%;display:flex;flex-direction:column;gap:9px;padding-top:12px;border-top:1px dashed var(--line)}
+.qrsheet-chooser .qs-h{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--ink)}
+.qrsheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.qrsheet-opt{appearance:none;border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 5px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;font-family:inherit;transition:border-color .15s,box-shadow .15s}
+.qrsheet-opt.on{border-color:var(--brand-500);box-shadow:0 0 0 3px var(--brand-100)}
+.qrsheet-opt .nm{font-size:10.5px;font-weight:800;color:var(--ink-2)}
+.qrsheet-opt.on .nm{color:var(--brand-700)}
+.qrsheet-thumb{width:100%;aspect-ratio:105/148;position:relative;overflow:hidden;border-radius:6px;background:#fff;border:1px solid #e8edf3}
+.qrsheet-thumb .qrsheet{position:absolute;top:0;right:0;transform:scale(.245);transform-origin:top right}
+.qrsheet{width:105mm;height:148mm;box-sizing:border-box;direction:rtl;background:#fff;color:#0f172a;font-family:Cairo,system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;position:relative;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qrsheet .qs-qr{display:block;width:56mm;height:56mm;background:#fff;image-rendering:pixelated}
+.qrsheet .qs-name{font-weight:900;line-height:1.22;word-break:break-word}
+.qrsheet .qs-tag{font-weight:600;line-height:1.4}
+.qrsheet .qs-line{font-weight:800}
+.qrsheet.d1{justify-content:center;gap:6mm;padding:12mm 11mm;border:0.9mm solid #0f172a}
+.qrsheet.d1 .qs-name{font-size:7.2mm}
+.qrsheet.d1 .qs-tag{font-size:3.7mm;color:#475569;margin-top:-2mm}
+.qrsheet.d1 .qs-line{font-size:4.4mm;border-top:0.4mm solid #0f172a;padding-top:4.5mm;width:100%}
+.qrsheet.d2{justify-content:flex-start;padding:0}
+.qrsheet.d2 .qs-band{width:100%;box-sizing:border-box;background:#0f172a;color:#fff;padding:12mm 8mm 10mm;border-bottom:2.6mm solid #f97316}
+.qrsheet.d2 .qs-name{font-size:7.8mm}
+.qrsheet.d2 .qs-tag{font-size:3.7mm;color:#fdba74;margin-top:2.2mm}
+.qrsheet.d2 .qs-body{flex:1;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8mm;padding:8mm}
+.qrsheet.d2 .qs-qr{width:60mm;height:60mm}
+.qrsheet.d2 .qs-line{font-size:4.6mm;border-bottom:0.6mm solid #f97316;padding-bottom:2mm}
+.qrsheet.d3{justify-content:center;gap:4mm;padding:12mm 10mm;border:0.8mm solid #f97316;border-radius:6mm;background:#fff}
+.qrsheet.d3 .qs-logo{width:26mm;height:26mm;border-radius:50%;overflow:hidden;border:0.7mm solid #f97316;display:flex;align-items:center;justify-content:center;background:#fff7ed;font-size:11mm;font-weight:900;color:#c2410c}
+.qrsheet.d3 .qs-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.qrsheet.d3 .qs-name{font-size:6.6mm;margin-top:1mm}
+.qrsheet.d3 .qs-tag{font-size:3.6mm;color:#475569}
+.qrsheet.d3 .qs-qr{width:52mm;height:52mm;margin:1.5mm 0}
+.qrsheet.d3 .qs-line{font-size:4.4mm;color:#0f172a}
+.qrsheet-printwrap{display:none;direction:ltr}
+@media print{
+  body.qrprinting #root{display:none!important}
+  body.qrprinting .qrsheet-printwrap{display:block!important;margin:0;padding:0}
+  body.qrprinting .qrsheet-printwrap .qrsheet{margin:0}
+}
 </style>
 </head>
 <body>
@@ -11829,6 +11869,112 @@ Error generating stack: ` +
       ],
     });
   }
+
+  // ===== printable QR sheet: helpers (A6 sticker / table stand) =====
+  var QR_DESIGNS = [
+    { id: "d1", name: "نظيف" },
+    { id: "d2", name: "براند" },
+    { id: "d3", name: "باللوجو" },
+  ];
+  function qrEsc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function qrDesignKey(e) {
+    return "menu.qrdesign." + (e || "default");
+  }
+  function qrDesignLoad(e) {
+    try {
+      var t = Se.get(qrDesignKey(e));
+      return t === "d2" || t === "d3" ? t : "d1";
+    } catch (t) {
+      return "d1";
+    }
+  }
+  function qrDesignSave(e, t) {
+    try {
+      Se.set(qrDesignKey(e), t === "d2" || t === "d3" ? t : "d1");
+    } catch (n) {}
+  }
+  function paintQr(e, t, n) {
+    if (!e || !t) return;
+    try {
+      var r = Ud(0, "M");
+      r.addData(t);
+      r.make();
+      var l = r.getModuleCount(),
+        i = 2,
+        a = l + i * 2,
+        o = Math.max(2, Math.floor((n || 640) / a)),
+        s = o * a,
+        m = e.getContext("2d");
+      if (!m) return;
+      (e.width = s), (e.height = s);
+      ((m.fillStyle = "#ffffff"), m.fillRect(0, 0, s, s), (m.fillStyle = "#0f172a"));
+      for (var S = 0; S < l; S++)
+        for (var b = 0; b < l; b++) r.isDark(S, b) && m.fillRect((b + i) * o, (S + i) * o, o, o);
+    } catch (w) {}
+  }
+  function qrSheetMarkup(e, t) {
+    var n = qrEsc((t && t.name) || "المطعم"),
+      r = qrEsc((t && t.tagline) || ""),
+      l = (t && t.logo) || "",
+      i = "امسح الكود وشوف المنيو",
+      a = '<canvas class="qs-qr" data-qr="1" role="img" aria-label="كود QR"></canvas>',
+      o = n.trim().charAt(0) || "؟";
+    return e === "d2"
+      ? '<div class="qrsheet d2"><div class="qs-band"><div class="qs-name">' +
+          n +
+          "</div>" +
+          (r ? '<div class="qs-tag">' + r + "</div>" : "") +
+          '</div><div class="qs-body">' +
+          a +
+          '<div class="qs-line">' +
+          i +
+          "</div></div></div>"
+      : e === "d3"
+        ? '<div class="qrsheet d3"><div class="qs-logo">' +
+          (l ? '<img src="' + qrEsc(l) + '" alt="">' : "<span>" + qrEsc(o) + "</span>") +
+          '</div><div class="qs-name">' +
+          n +
+          "</div>" +
+          (r ? '<div class="qs-tag">' + r + "</div>" : "") +
+          a +
+          '<div class="qs-line">' +
+          i +
+          "</div></div>"
+        : '<div class="qrsheet d1"><div class="qs-name">' +
+          n +
+          "</div>" +
+          (r ? '<div class="qs-tag">' + r + "</div>" : "") +
+          a +
+          '<div class="qs-line">' +
+          i +
+          "</div></div>";
+  }
+  function openQrSheet(e, t) {
+    var n = document.createElement("div");
+    (n.className = "qrsheet-printwrap"),
+      n.setAttribute("dir", "ltr"),
+      (n.innerHTML = qrSheetMarkup(e, t)),
+      document.body.appendChild(n),
+      paintQr(n.querySelector("canvas[data-qr]"), t && t.url, 900),
+      document.body.classList.add("qrprinting");
+    var r = function () {
+      (document.body.classList.remove("qrprinting"),
+        n.parentNode && n.parentNode.removeChild(n),
+        window.removeEventListener("afterprint", r));
+    };
+    return (
+      window.addEventListener("afterprint", r),
+      window.setTimeout(function () {
+        window.print();
+      }, 80),
+      window.setTimeout(r, 6e4),
+      r
+    );
+  }
   function Ef({ rest: e, onSave: t, onChangePassword: n, go: r, flash: l, live: i, customerUrl: a }) {
     let [o, s] = H.default.useState(e.name),
       [m, S] = H.default.useState(e.tagline),
@@ -11843,6 +11989,8 @@ Error generating stack: ` +
       [C, L] = H.default.useState(!1),
       [I, V] = H.default.useState(""),
       [disc0, setDisc0] = H.default.useState(() => normDiscount(e.discount)),
+      [qrDesign, setQrDesign] = H.default.useState(() => qrDesignLoad(e.slug)),
+      [qrNote, setQrNote] = H.default.useState(""),
       Z = () => {
         if (Or()) {
           V(
@@ -11888,7 +12036,29 @@ Error generating stack: ` +
         } catch {
           document.getElementById("cust-link")?.select();
         }
+      },
+      qrPick = (Y) => {
+        (setQrDesign(Y), qrDesignSave(e.slug, Y), setQrNote(""));
+      },
+      qrPrint = () => {
+        if (!a) {
+          setQrNote("لينك المنيو لسه مش جاهز — انشر المطعم الأول.");
+          return;
+        }
+        if (Or()) {
+          setQrNote("الطباعة شغالة في النسخة اللي هتنزّلها على استضافة. هنا بتشوف الشكل بس.");
+          return;
+        }
+        setQrNote("");
+        try {
+          openQrSheet(qrDesign, { name: o, tagline: m, logo: F, url: a });
+        } catch (Y) {
+          setQrNote("مش قادرين نفتح الطباعة — جرب من متصفح عادي.");
+        }
       };
+    H.default.useEffect(() => {
+      document.querySelectorAll("#qr-designs canvas[data-qr]").forEach((Y) => paintQr(Y, a, 720));
+    }, [a, qrDesign, o, m, F]);
     return (0, p.jsxs)("div", {
       className: "screen",
       children: [
@@ -11948,6 +12118,52 @@ Error generating stack: ` +
                   style: { textAlign: "center" },
                   children:
                     "\u0627\u0637\u0628\u0639 \u0627\u0644\u0643\u0648\u062F \u062F\u0647 \u0648\u062D\u0637\u0647 \u0639\u0644\u0649 \u0643\u0644 \u062A\u0631\u0627\u0628\u064A\u0632\u0629. \u0627\u0644\u0632\u0628\u0648\u0646 \u064A\u0645\u0633\u062D\u0647\u060C \u0627\u0644\u0645\u0646\u064A\u0648 \u064A\u0641\u062A\u062D\u060C \u0648\u0627\u0644\u0637\u0644\u0628 \u064A\u0648\u0635\u0644\u0643 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628.",
+                }),
+                (0, p.jsxs)("div", {
+                  className: "qrsheet-chooser",
+                  children: [
+                    (0, p.jsxs)("div", {
+                      className: "qs-h",
+                      children: [(0, p.jsx)(J, { name: "print", size: 15 }), " ورقة الباركود للطباعة"],
+                    }),
+                    (0, p.jsx)("p", {
+                      className: "hint",
+                      children:
+                        "اختار الشكل اللي يعجبك، واطبع الورقة على ستيكر أو ستاند. مقاسها A6 وبتتقص من الحواف البيضا.",
+                    }),
+                    (0, p.jsx)("div", {
+                      className: "qrsheet-grid",
+                      id: "qr-designs",
+                      children: QR_DESIGNS.map((Y) =>
+                        (0, p.jsxs)(
+                          "button",
+                          {
+                            type: "button",
+                            className: `qrsheet-opt ${qrDesign === Y.id ? "on" : ""}`,
+                            onClick: () => qrPick(Y.id),
+                            "aria-pressed": qrDesign === Y.id,
+                            children: [
+                              (0, p.jsx)("div", {
+                                className: "qrsheet-thumb",
+                                dangerouslySetInnerHTML: {
+                                  __html: qrSheetMarkup(Y.id, { name: o, tagline: m, logo: F }),
+                                },
+                              }),
+                              (0, p.jsx)("span", { className: "nm", children: Y.name }),
+                            ],
+                          },
+                          Y.id,
+                        ),
+                      ),
+                    }),
+                    (0, p.jsxs)("button", {
+                      className: "btn dark block",
+                      type: "button",
+                      onClick: qrPrint,
+                      children: [(0, p.jsx)(J, { name: "print", size: 16 }), " طباعة الباركود"],
+                    }),
+                    qrNote ? (0, p.jsx)("p", { className: "hint", style: { textAlign: "center" }, children: qrNote }) : null,
+                  ],
                 }),
               ],
             }),
