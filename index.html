@@ -36,6 +36,9 @@
 .cust-theme .price{color:var(--accent-strong)}
 .cust-theme .addbtn{background:var(--accent-soft);color:var(--accent-strong);border-color:var(--accent-soft2)}
 .cust-theme .addbtn:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.addbtn:disabled,.cust-theme .addbtn:disabled,.addbtn.soldout{background:#e5e7eb;color:#9ca3af;border-color:#e5e7eb;box-shadow:none;cursor:not-allowed;opacity:.75}
+.addbtn:disabled:hover,.cust-theme .addbtn:disabled:hover{background:#e5e7eb;color:#9ca3af;border-color:#e5e7eb;transform:none}
+.addbtn:disabled:active{transform:none}
 .cust-theme .discountline{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent-deep)}
 .cust-theme .discountline .ds{color:var(--accent-strong)}
 .cust-theme .cartbar .count{background:var(--accent);color:var(--on-accent)}
@@ -9556,10 +9559,27 @@ Error generating stack: ` +
         enabled: t.enabled === !0 || t.enabled === "true" || t.enabled === 1,
         type: n,
         value: Number.isFinite(r) && r > 0 ? Math.min(n === "percent" ? 100 : 1e6, Math.round(r * 100) / 100) : 0,
-        label: typeof t.label == "string" ? t.label.trim().slice(0, 40) : "",
+        label: typeof t.label == "string" ? t.label.replace(/%+/g, "%").replace(/٪+/g, "%").trim().slice(0, 40) : "",
         scope: t.scope === "category" && typeof t.category == "string" && t.category.trim() ? "category" : "all",
         category: t.scope === "category" && typeof t.category == "string" ? t.category.trim().slice(0, 40) : "",
       };
+    },
+    normAr = (e) =>
+      String(e || "")
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/ة/g, "ه")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .trim(),
+    arMatch = (hay, needle) => {
+      let h = normAr(hay), n = normAr(needle);
+      if (!n) return !0;
+      if (h.includes(n)) return !0;
+      let hw = h.replace(/و/g, ""), nw = n.replace(/و/g, "");
+      return nw.length >= 3 && hw.includes(nw);
     },
     weakPassword = (e) => {
       let t = String(e || ""),
@@ -10483,7 +10503,7 @@ Error generating stack: ` +
               ((s.discount_enabled = !!a.discount.enabled),
               (s.discount_type = a.discount.type === "amount" ? "amount" : "percent"),
               (s.discount_value = Number(a.discount.value) || 0),
-              (s.discount_label = a.discount.label || ""),
+              (s.discount_label = String(a.discount.label || "").replace(/%+/g, "%").replace(/٪+/g, "%")),
               (s.discount_scope = a.discount.scope === "category" ? "category" : "all"),
               (s.discount_category = a.discount.scope === "category" ? a.discount.category || "" : "")),
             a.isBusy !== void 0 && (s.is_busy = a.isBusy),
@@ -10572,7 +10592,7 @@ Error generating stack: ` +
       Q = t.filter((c) => {
         let v = m === "\u0627\u0644\u0643\u0644" || c.category === m,
           h = o.trim(),
-          _ = !h || c.name.includes(h) || c.description.includes(h) || c.category.includes(h);
+          _ = !h || arMatch(c.name, h) || arMatch(c.description, h) || arMatch(c.category, h);
         return v && _;
       }),
       F = (c) => {
@@ -10733,7 +10753,10 @@ Error generating stack: ` +
           children: [
             Q.length === 0
               ? (0, x.jsx)(Gr, {
-                  text: "\u0645\u0641\u064A\u0634 \u0635\u0646\u0641 \u0628\u0627\u0644\u0627\u0633\u0645 \u062F\u0647. \u062C\u0631\u0651\u0628 \u0643\u0644\u0645\u0629 \u062A\u0627\u0646\u064A\u0629.",
+                  text:
+                    t.length === 0 && !o.trim() && m === "\u0627\u0644\u0643\u0644"
+                      ? "المنيو لسه بيتجهز — جرّب تاني بعد شوية"
+                      : "\u0645\u0641\u064A\u0634 \u0635\u0646\u0641 \u0628\u0627\u0644\u0627\u0633\u0645 \u062F\u0647. \u062C\u0631\u0651\u0628 \u0643\u0644\u0645\u0629 \u062A\u0627\u0646\u064A\u0629.",
                 })
               : null,
             Q.map((c) => {
@@ -10823,13 +10846,12 @@ Error generating stack: ` +
                                   })
                                 : (0, x.jsxs)("button", {
                                     type: "button",
-                                    className: "addbtn",
+                                    className: `addbtn ${c.available ? "" : "soldout"}`,
                                     disabled: !h,
                                     onClick: () => U(c),
-                                    children: [
-                                      (0, x.jsx)(J, { name: "plus", size: 13 }),
-                                      " \u0625\u0636\u0627\u0641\u0629",
-                                    ],
+                                    children: c.available
+                                      ? [(0, x.jsx)(J, { name: "plus", size: 13 }), " \u0625\u0636\u0627\u0641\u0629"]
+                                      : ["\u062E\u0644\u0635"],
                                   });
                             })(),
                           ],
@@ -12868,8 +12890,8 @@ Error generating stack: ` +
                           children: (0, p.jsx)("input", {
                             className: "input",
                             value: disc0.label,
-                            onChange: (Y) => setDisc0({ ...disc0, label: Y.target.value.slice(0, 40) }),
-                            placeholder: "\u062E\u0635\u0645 \u0627\u0644\u0627\u0641\u062A\u062A\u0627\u062D",
+                            onChange: (Y) => setDisc0({ ...disc0, label: Y.target.value.replace(/%+/g, "%").replace(/٪+/g, "%").slice(0, 40) }),
+                            placeholder: "خصم 10%",
                           }),
                         }),
                         (0, p.jsx)("p", {
@@ -12922,26 +12944,53 @@ Error generating stack: ` +
                 }),
                 (0, p.jsx)("div", {
                   className: "theme-dots",
-                  children: MENU_THEMES.map((th) =>
-                    (0, p.jsxs)(
-                      "button",
-                      {
-                        type: "button",
-                        className: `theme-dot ${themeSel === th.id && !normHex(accentVal) ? "on" : ""}`,
-                        onClick: () => { setThemeSel(th.id); setAccentVal(""); setThemeErr(""); },
-                        "aria-pressed": themeSel === th.id && !normHex(accentVal),
-                        children: [
-                          (0, p.jsx)("span", {
-                            className: "dot",
-                            style: { background: th.accent, color: th.on },
-                            children: themeSel === th.id && !normHex(accentVal) ? "✓" : "",
-                          }),
-                          th.name,
-                        ],
-                      },
-                      th.id,
-                    ),
-                  ),
+                  children: [
+                    ...MENU_THEMES.map((th) => {
+                      let customHex = normHex(accentVal),
+                        selected = customHex ? customHex === th.accent : themeSel === th.id;
+                      return (0, p.jsxs)(
+                        "button",
+                        {
+                          type: "button",
+                          className: `theme-dot ${selected ? "on" : ""}`,
+                          onClick: () => { setThemeSel(th.id); setAccentVal(""); setThemeErr(""); },
+                          "aria-pressed": selected,
+                          children: [
+                            (0, p.jsx)("span", {
+                              className: "dot",
+                              style: { background: th.accent, color: th.on },
+                              children: selected ? "✓" : "",
+                            }),
+                            th.name,
+                          ],
+                        },
+                        th.id,
+                      );
+                    }),
+                    (() => {
+                      let customHex = normHex(accentVal),
+                        isPreset = customHex && MENU_THEMES.some((th) => th.accent === customHex),
+                        selected = !!customHex && !isPreset;
+                      return (0, p.jsxs)(
+                        "button",
+                        {
+                          type: "button",
+                          className: `theme-dot ${selected ? "on" : ""}`,
+                          onClick: () => { if (!customHex) setAccentVal("#7c3aed"); setThemeErr(""); },
+                          "aria-pressed": selected,
+                          children: [
+                            (0, p.jsx)("span", {
+                              className: "dot",
+                              style: { background: customHex || "conic-gradient(#f97316,#dc2626,#7c3aed,#2563eb,#15803d,#f97316)", color: "#fff" },
+                              children: selected ? "✓" : "",
+                            }),
+                            "مخصص",
+                          ],
+                        },
+                        "custom",
+                      );
+                    })(),
+                  ],
                 }),
                 (0, p.jsxs)("div", {
                   style: { display: "flex", gap: 8, alignItems: "center", marginTop: 12 },
@@ -14038,7 +14087,7 @@ begin
                                       then 100 else 1000000 end)
                          else discount_value end,
     discount_label = case when p_payload ? 'discount_label'
-                          then left(coalesce(p_payload->>'discount_label', ''), 40) else discount_label end,
+                          then left(regexp_replace(regexp_replace(coalesce(p_payload->>'discount_label', ''), '%+', '%', 'g'), '٪+', '%', 'g'), 40) else discount_label end,
     discount_scope = case when p_payload ? 'discount_scope' then
                            case when p_payload->>'discount_scope' = 'category'
                                  and exists (select 1 from public.menu_items mi
@@ -14790,8 +14839,10 @@ where not exists (select 1 from public.menu_owner where id = 1);
       ],
     });
   }
-  function Bf({ rest: e, items: t, go: n }) {
-    let [r, l] = Ft.default.useState(""),
+  function Bf({ rest: e0, items: t0, go: n, source: src }) {
+    let [e, setE] = Ft.default.useState(e0),
+      [t, setT] = Ft.default.useState(t0),
+      [r, l] = Ft.default.useState(""),
       i = Ft.default.useMemo(() => {
         let o = new Map();
         return (
@@ -14810,6 +14861,17 @@ where not exists (select 1 from public.menu_owner where id = 1);
             : o.priceLarge
               ? _e(o.priceLarge, e.currency)
               : _e(o.price, e.currency);
+    Ft.default.useEffect(() => {
+      let live = !0;
+      if (src && src.publicMenu)
+        src.publicMenu(e0.slug).then((W) => {
+          if (live) { setE(W.restaurant); setT(W.items); _f(W.restaurant.slug, W); }
+        }).catch(() => {
+          let K = Ci(e0.slug);
+          if (live && K) { setE(K.restaurant); setT(K.items); }
+        });
+      return () => { live = !1; };
+    }, []);
     return (0, q.jsxs)("div", {
       className: "screen",
       children: [
@@ -14827,12 +14889,22 @@ where not exists (select 1 from public.menu_owner where id = 1);
             }),
             (0, q.jsxs)("button", {
               className: "btn dark sm",
-              onClick: () => {
+              onClick: async () => {
                 if (Or()) {
                   l(
                     "\u0627\u0644\u0637\u0628\u0627\u0639\u0629 \u0634\u063A\u0627\u0644\u0629 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0627\u0644\u0639\u0627\u062F\u064A \u2014 \u0647\u0646\u0627 \u0628\u0646\u0639\u0631\u0636 \u0634\u0643\u0644 \u0627\u0644\u0645\u0646\u064A\u0648 \u0628\u0633.",
                   );
                   return;
+                }
+                try {
+                  if (src && src.publicMenu) {
+                    let W = await src.publicMenu(e.slug);
+                    setE(W.restaurant); setT(W.items); _f(W.restaurant.slug, W);
+                    await new Promise((res) => setTimeout(res, 80));
+                  }
+                } catch {
+                  let K = Ci(e.slug);
+                  if (K) { setE(K.restaurant); setT(K.items); await new Promise((res) => setTimeout(res, 80)); }
                 }
                 window.print();
               },
@@ -14987,12 +15059,21 @@ where not exists (select 1 from public.menu_owner where id = 1);
             }
           } catch (W) {
             let xe = W.message;
-            K ||
-              o(
-                xe === "network"
-                  ? "\u0645\u0641\u064A\u0634 \u0627\u062A\u0635\u0627\u0644 \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A"
-                  : "\u0627\u0644\u0645\u0646\u064A\u0648 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F \u0623\u0648 \u0645\u0634 \u0645\u0646\u0634\u0648\u0631.",
-              );
+            if (xe === "not_found") {
+              let dead = j || (K && K.restaurant && K.restaurant.slug) || "";
+              if (dead) {
+                Se.remove(`menu.cache.${dead}`);
+                if (Se.get("menu.cache.last") === dead) Se.remove("menu.cache.last");
+              }
+              i(null);
+              o("\u0627\u0644\u0645\u0646\u064A\u0648 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F \u0623\u0648 \u0645\u0634 \u0645\u0646\u0634\u0648\u0631.");
+            } else
+              K ||
+                o(
+                  xe === "network"
+                    ? "\u0645\u0641\u064A\u0634 \u0627\u062A\u0635\u0627\u0644 \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A"
+                    : "\u0627\u0644\u0645\u0646\u064A\u0648 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F \u0623\u0648 \u0645\u0634 \u0645\u0646\u0634\u0648\u0631.",
+                );
           } finally {
             m(!1);
           }
@@ -15229,7 +15310,7 @@ where not exists (select 1 from public.menu_owner where id = 1);
               : (0, O.jsx)(tr, { text: "\u0644\u062D\u0638\u0629..." })
             : G === "print"
               ? l
-                ? (0, O.jsx)(Bf, { rest: l.restaurant, items: l.items, go: De })
+                ? (0, O.jsx)(Bf, { rest: l.restaurant, items: l.items, go: De, source: r })
                 : (0, O.jsx)(tr, { text: "\u0644\u062D\u0638\u0629..." })
               : G === "login"
                 ? (0, O.jsx)(ts, { source: r, onDone: re, go: De })
