@@ -9515,6 +9515,42 @@ Error generating stack: ` +
         label: typeof t.label == "string" ? t.label.trim().slice(0, 40) : "",
       };
     },
+    weakPassword = (e) => {
+      let t = String(e || ""),
+        n = t.toLowerCase();
+      return (
+        t.length < 6 ||
+        ["1234", "123456", "12345678", "123456789", "111111", "000000", "password", "admin", "qwerty", "abc123", "letmein"].includes(n) ||
+        /^(.)\1+$/.test(t) ||
+        /^(.{2,3})\1+$/.test(t) ||
+        "0123456789".includes(t) ||
+        "9876543210".includes(t) ||
+        "abcdefghijklmnopqrstuvwxyz".includes(n) ||
+        "zyxwvutsrqponmlkjihgfedcba".includes(n)
+      );
+    },
+    demoResetPayload = () => {
+      let e = A0().restaurants.find((t) => t.slug === "waffle-gold");
+      return {
+        name: e.name,
+        tagline: e.tagline,
+        whatsapp: e.whatsapp,
+        currency: e.currency,
+        logo: e.logo,
+        banner: e.banner,
+        items: e.items.map((t) => ({
+          name: t.name,
+          category: t.category,
+          description: t.description,
+          price: t.price,
+          price_small: t.priceSmall,
+          price_large: t.priceLarge,
+          image: t.image,
+          best_seller: !!t.bestSeller,
+          available: t.available !== !1,
+        })),
+      };
+    },
     activeDiscount = (e) => {
       let t = normDiscount(e && e.discount);
       return t.enabled && t.value > 0 ? t : null;
@@ -9853,7 +9889,7 @@ Error generating stack: ` +
             "\u0645\u0634\u0648\u064A\u0627\u062A \u0639\u0644\u0649 \u0627\u0644\u0641\u062D\u0645 \u0648\u0637\u0644\u0628\u0627\u062A \u0633\u0641\u0631\u064A \u{1F525}",
           whatsapp: "201000000001",
           currency: "\u062C.\u0645",
-          password: "1234",
+          password: "Frnxz3jKLlUbJMqwPi",
           logo: df,
           isBusy: !1,
           isPublished: !0,
@@ -10071,6 +10107,8 @@ Error generating stack: ` +
         let r = ut(),
           l = (n && r.restaurants.find((i) => i.slug === n)) || r.restaurants[0];
         if (!l) throw new Error("not_found");
+        if (t.discount && t.discount.enabled && !(Number(t.discount.value) > 0))
+          throw new Error("discount_value_required");
         return (
           Object.assign(l, {
             name: t.name ?? l.name,
@@ -10097,13 +10135,15 @@ Error generating stack: ` +
           i = (r && l.restaurants.find((a) => a.slug === r)) || l.restaurants[0];
         if (!i) throw new Error("not_found");
         if (i.password !== t) throw new Error("bad_credentials");
-        if (n.length < 4) throw new Error("weak_password");
+        if (weakPassword(n) && !(i.slug === "waffle-gold" && n === "1234"))
+          throw new Error("weak_password");
         ((i.password = n), wn(l));
       },
       async createRestaurant(e, t) {
         let n = ut();
         if (!(typeof e == "string" && e.indexOf(ff + "~owner") === 0)) throw new Error("unauthorized");
         if (n.restaurants.some((r) => r.slug === t.slug)) throw new Error("slug_taken");
+        if (weakPassword(t.password)) throw new Error("weak_password");
         (n.restaurants.push({
           slug: t.slug,
           name: t.name,
@@ -10122,6 +10162,16 @@ Error generating stack: ` +
           items: [],
         }),
           wn(n));
+      },
+      async resetDemo(e) {
+        let t = ut(),
+          n = typeof e == "string" && e.indexOf(ff + "~owner") === 0,
+          r = typeof e == "string" && e === ff + "~waffle-gold";
+        if (!n && !r) throw new Error("unauthorized");
+        let l = A0().restaurants.find((i) => i.slug === "waffle-gold"),
+          a = t.restaurants.findIndex((i) => i.slug === "waffle-gold");
+        if (a < 0) throw new Error("not_found");
+        return ((t.restaurants[a] = l), wn(t), { ok: !0, slug: "waffle-gold" });
       },
     },
     yf = (e) => {
@@ -10149,7 +10199,7 @@ Error generating stack: ` +
           tagline: i.tagline || "",
           whatsapp: i.whatsapp || "",
           currency: i.currency || "\u062C.\u0645",
-          logo: i.logo || "",
+          logo: i.logo_url || i.logo || "",
           banner:
             i.banner && typeof i.banner == "object"
               ? { tag: i.banner.tag || "", title: i.banner.title || "", desc: i.banner.desc || "" }
@@ -10172,7 +10222,7 @@ Error generating stack: ` +
           price: Number(i.price) || 0,
           priceSmall: i.price_small === null || i.price_small === void 0 ? null : Number(i.price_small),
           priceLarge: i.price_large === null || i.price_large === void 0 ? null : Number(i.price_large),
-          image: i.image || "",
+          image: i.image_url || i.image || "",
           bestSeller: !!i.best_seller,
           available: i.available !== !1 && i.is_available !== !1,
         });
@@ -10223,6 +10273,8 @@ Error generating stack: ` +
           return l(s.item);
         },
         async saveRestaurant(i, a, o) {
+          if (a.discount && a.discount.enabled && !(Number(a.discount.value) > 0))
+            throw new Error("discount_value_required");
           let s = { restaurant_slug: o || null };
           (a.name !== void 0 && (s.name = a.name),
             a.tagline !== void 0 && (s.tagline = a.tagline),
@@ -10245,6 +10297,9 @@ Error generating stack: ` +
         },
         async changePassword(i, a, o, s) {
           n(await t("menu_password_change", { p_token: i, p_current: a, p_new: o, p_slug: s || null }));
+        },
+        async resetDemo(i) {
+          return n(await t("menu_demo_reset", { p_token: i, p_payload: demoResetPayload() }));
         },
         async createRestaurant(i, a) {
           n(await t("menu_restaurant_create", { p_token: i, p_payload: a }));
@@ -11364,8 +11419,11 @@ Error generating stack: ` +
     onToggleItem: a,
     onDeleteItem: o,
     flash: s,
+    onResetDemo: rd,
   }) {
-    let [m, S] = H.default.useState(null);
+    let [m, S] = H.default.useState(null),
+      [confirmReset, setConfirmReset] = H.default.useState(!1),
+      [resetting, setResetting] = H.default.useState(!1);
     return (0, p.jsxs)("div", {
       className: "screen",
       children: [
@@ -11419,6 +11477,63 @@ Error generating stack: ` +
             }),
           ],
         }),
+        e.slug === "waffle-gold"
+          ? (0, p.jsxs)("div", {
+              style: { padding: "12px 14px 0" },
+              children: [
+                (0, p.jsxs)("div", {
+                  className: "panel",
+                  children: [
+                    (0, p.jsx)("p", {
+                      style: { fontSize: 12.5, fontWeight: 700, marginBottom: 8 },
+                      children: "\u0646\u0633\u062E\u0629 \u062A\u062C\u0631\u064A\u0628\u064A\u0629 \u2014 \u0639\u062F\u0651\u0644 \u0648\u062C\u0631\u0651\u0628 \u0628\u0631\u0627\u062D\u062A\u0643\u060C \u0648\u0627\u0631\u062C\u0639 \u0628\u0647\u0627 \u0644\u0623\u0635\u0644\u0647\u0627 \u0641\u064A \u0623\u064A \u0648\u0642\u062A.",
+                    }),
+                    confirmReset
+                      ? (0, p.jsxs)("div", {
+                          children: [
+                            (0, p.jsx)("p", {
+                              className: "hint",
+                              style: { marginBottom: 8 },
+                              children: "\u0647\u064A\u0631\u062C\u0651\u0639 \u0627\u0644\u0623\u0635\u0646\u0627\u0641 \u0648\u0627\u0644\u0628\u0627\u0646\u0631 \u0648\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0648\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 1234 \u0644\u0623\u0635\u0644\u0647\u0627\u060C \u0648\u0623\u064A \u062A\u0639\u062F\u064A\u0644\u0627\u062A \u0647\u062A\u062A\u0645\u0633\u062D. \u0645\u062A\u0623\u0643\u062F\u061F",
+                            }),
+                            (0, p.jsxs)("div", {
+                              style: { display: "flex", gap: 8 },
+                              children: [
+                                (0, p.jsx)("button", {
+                                  className: "btn danger sm",
+                                  disabled: resetting,
+                                  onClick: async () => {
+                                    setResetting(!0);
+                                    try {
+                                      await rd();
+                                      setConfirmReset(!1);
+                                    } finally {
+                                      setResetting(!1);
+                                    }
+                                  },
+                                  children: resetting ? "\u0628\u064A\u0631\u062C\u0651\u0639..." : "\u0623\u064A\u0648\u0647\u060C \u0623\u0639\u062F \u0627\u0644\u0636\u0628\u0637",
+                                }),
+                                (0, p.jsx)("button", {
+                                  className: "btn ghost sm",
+                                  disabled: resetting,
+                                  onClick: () => setConfirmReset(!1),
+                                  children: "\u0625\u0644\u063A\u0627\u0621",
+                                }),
+                              ],
+                            }),
+                          ],
+                        })
+                      : (0, p.jsx)("button", {
+                          className: "btn dark block",
+                          type: "button",
+                          onClick: () => setConfirmReset(!0),
+                          children: "\u0625\u0639\u0627\u062F\u0629 \u0636\u0628\u0637 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629",
+                        }),
+                  ],
+                }),
+              ],
+            })
+          : null,
         (0, p.jsxs)("div", {
           className: "wrap",
           style: { display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 14 },
@@ -11449,8 +11564,8 @@ Error generating stack: ` +
                 {
                   className: "adminitem",
                   children: [
-                    b.image
-                      ? (0, p.jsx)("img", { className: "thumb", src: b.image, alt: "" })
+                    b.image_url || b.image
+                      ? (0, p.jsx)("img", { className: "thumb", src: b.image_url || b.image, alt: "" })
                       : (0, p.jsx)("div", { className: "thumb" }),
                     (0, p.jsxs)("div", {
                       className: "info",
@@ -11541,7 +11656,7 @@ Error generating stack: ` +
       [y, u] = H.default.useState(t?.priceLarge ? String(t.priceLarge) : ""),
       [f, c] = H.default.useState(!!t?.bestSeller),
       [v, h] = H.default.useState(t?.available !== !1),
-      [_, g] = H.default.useState(t?.image || ""),
+      [_, g] = H.default.useState(t?.image_url || t?.image || ""),
       [d, k] = H.default.useState(!1),
       [C, L] = H.default.useState(""),
       [I, V] = H.default.useState(!1),
@@ -12022,6 +12137,7 @@ Error generating stack: ` +
       [C, L] = H.default.useState(!1),
       [I, V] = H.default.useState(""),
       [disc0, setDisc0] = H.default.useState(() => normDiscount(e.discount)),
+      [discErr, setDiscErr] = H.default.useState(""),
       [qrDesign, setQrDesign] = H.default.useState(() => qrDesignLoad(e.slug)),
       [qrNote, setQrNote] = H.default.useState(""),
       Z = () => {
@@ -12448,9 +12564,22 @@ Error generating stack: ` +
                   className: "btn dark block",
                   type: "button",
                   style: { marginTop: 10 },
-                  onClick: () => t({ discount: normDiscount(disc0) }),
+                  onClick: () => {
+                    if (disc0.enabled && !(Number(disc0.value) > 0)) {
+                      setDiscErr("\u0634\u063A\u0651\u0644\u062A \u0627\u0644\u062E\u0635\u0645 \u0628\u0633 \u0627\u0644\u0642\u064A\u0645\u0629 \u0635\u0641\u0631 \u0623\u0648 \u0641\u0627\u0636\u064A\u0629 \u2014 \u0627\u0643\u062A\u0628 \u0642\u064A\u0645\u0629 \u0627\u0644\u062E\u0635\u0645 \u0627\u0644\u0623\u0648\u0644 \u0648\u0628\u0639\u062F\u064A\u0646 \u0627\u062D\u0641\u0638.");
+                      return;
+                    }
+                    (setDiscErr(""), t({ discount: normDiscount(disc0) }));
+                  },
                   children: "\u062D\u0641\u0638 \u0627\u0644\u062E\u0635\u0645",
                 }),
+                discErr
+                  ? (0, p.jsx)("p", {
+                      className: "hint",
+                      style: { marginTop: 8, fontWeight: 700, color: "#b91c1c" },
+                      children: discErr,
+                    })
+                  : null,
               ],
             }),
             (0, p.jsxs)("div", {
@@ -12479,14 +12608,18 @@ Error generating stack: ` +
                       value: _,
                       onChange: (Y) => g(Y.target.value),
                       placeholder:
-                        "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062C\u062F\u064A\u062F\u0629 (4 \u062D\u0631\u0648\u0641 \u0623\u0648 \u0623\u0631\u0642\u0627\u0645)",
+                        "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062C\u062F\u064A\u062F\u0629 (6 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644)",
                     }),
                     (0, p.jsx)("button", {
                       className: "btn dark block",
                       type: "button",
-                      disabled: !v || _.length < 4,
+                      disabled: !v || !_,
                       onClick: async () => {
                         k("");
+                        if (weakPassword(_) && !(e.slug === "waffle-gold" && _ === "1234")) {
+                          k("\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062C\u062F\u064A\u062F\u0629 \u0636\u0639\u064A\u0641\u0629 \u2014 \u0644\u0627\u0632\u0645 6 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644\u060C \u0648\u0645\u0634 1234 \u0648\u0644\u0627 \u0623\u0631\u0642\u0627\u0645 \u0645\u062A\u0643\u0631\u0631\u0629.");
+                          return;
+                        }
                         try {
                           (await n(v, _),
                             h(""),
@@ -12494,9 +12627,13 @@ Error generating stack: ` +
                             k(
                               "\u0627\u062A\u063A\u064A\u0631\u062A \u2713 \u0628\u0627\u0642\u064A \u0627\u0644\u0623\u062C\u0647\u0632\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629 \u0647\u062A\u0637\u0644\u0628 \u0627\u0644\u062F\u062E\u0648\u0644 \u0645\u0646 \u062C\u062F\u064A\u062F.",
                             ));
-                        } catch {
+                        } catch (err) {
                           k(
-                            "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u063A\u0644\u0637.",
+                            err && err.message === "weak_password"
+                              ? "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062C\u062F\u064A\u062F\u0629 \u0636\u0639\u064A\u0641\u0629 \u2014 \u0644\u0627\u0632\u0645 6 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644\u060C \u0648\u0645\u0634 1234 \u0648\u0644\u0627 \u0623\u0631\u0642\u0627\u0645 \u0645\u062A\u0643\u0631\u0631\u0629."
+                              : err && err.message === "bad_credentials"
+                                ? "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u063A\u0644\u0637."
+                                : "\u0645\u0634 \u0639\u0627\u0631\u0641\u064A\u0646 \u0646\u063A\u064A\u0651\u0631 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631. \u062C\u0631\u0628 \u062A\u0627\u0646\u064A.",
                           );
                         }
                       },
@@ -12543,8 +12680,13 @@ Error generating stack: ` +
                       on: e.isPublished !== !1,
                       onChange: (Y) => t({ isPublished: Y }),
                       label:
-                        "\u0627\u0644\u0645\u0646\u064A\u0648 \u0645\u0646\u0634\u0648\u0631 \u0644\u0644\u0632\u0628\u0627\u0626\u0646",
-                      sub: "\u0644\u0648 \u0642\u0641\u0644\u062A\u0647\u060C \u0627\u0644\u0631\u0627\u0628\u0637 \u0645\u0634 \u0647\u064A\u0641\u062A\u062D \u0644\u062D\u062F",
+                        e.isPublished !== !1
+                          ? "\u0627\u0644\u0645\u0646\u064A\u0648 \u0645\u0646\u0634\u0648\u0631 \u0644\u0644\u0632\u0628\u0627\u0626\u0646"
+                          : "\u0627\u0644\u0645\u0646\u064A\u0648 \u0645\u0642\u0641\u0648\u0644 \u0639\u0646 \u0627\u0644\u0632\u0628\u0627\u0626\u0646",
+                      sub:
+                        e.isPublished !== !1
+                          ? "\u0644\u0648 \u0642\u0641\u0644\u062A\u0647\u060C \u0627\u0644\u0631\u0627\u0628\u0637 \u0645\u0634 \u0647\u064A\u0641\u062A\u062D \u0644\u062D\u062F"
+                          : "\u0627\u0644\u0632\u0628\u0627\u0626\u0646 \u0645\u0634 \u0634\u0627\u064A\u0641\u064A\u0646 \u0627\u0644\u0645\u0646\u064A\u0648 \u062F\u0644\u0648\u0642\u062A\u064A \u2014 \u0634\u063A\u0651\u0644\u0647 \u0639\u0634\u0627\u0646 \u064A\u0641\u062A\u062D \u0644\u0647\u0645",
                     }),
                   ],
                 })
@@ -12572,10 +12714,10 @@ Error generating stack: ` +
           });
           return;
         }
-        if (w.length < 4) {
+        if (weakPassword(w)) {
           y({
             tone: "bad",
-            text: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 4 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644.",
+            text: "\u0643\u0644\u0645\u0629 \u0645\u0631\u0648\u0631 \u0635\u0627\u062D\u0628 \u0627\u0644\u0645\u0637\u0639\u0645 \u0636\u0639\u064A\u0641\u0629 \u2014 \u0644\u0627\u0632\u0645 6 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644\u060C \u0648\u0645\u0634 1234 \u0648\u0644\u0627 \u0623\u0631\u0642\u0627\u0645 \u0645\u062A\u0643\u0631\u0631\u0629.",
           });
           return;
         }
@@ -12598,7 +12740,9 @@ Error generating stack: ` +
             text:
               g === "slug_taken"
                 ? "\u0627\u0644\u0643\u0648\u062F \u062F\u0647 \u0645\u0633\u062A\u062E\u062F\u0645 \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0627\u062E\u062A\u0627\u0631 \u063A\u064A\u0631\u0647."
-                : "\u0645\u0634 \u0639\u0627\u0631\u0641\u064A\u0646 \u0646\u0646\u0634\u0626 \u0627\u0644\u0645\u0637\u0639\u0645. \u062C\u0631\u0628 \u062A\u0627\u0646\u064A.",
+                : g === "weak_password"
+                  ? "\u0643\u0644\u0645\u0629 \u0645\u0631\u0648\u0631 \u0635\u0627\u062D\u0628 \u0627\u0644\u0645\u0637\u0639\u0645 \u0636\u0639\u064A\u0641\u0629 \u2014 \u0644\u0627\u0632\u0645 6 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644\u060C \u0648\u0645\u0634 1234 \u0648\u0644\u0627 \u0623\u0631\u0642\u0627\u0645 \u0645\u062A\u0643\u0631\u0631\u0629."
+                  : "\u0645\u0634 \u0639\u0627\u0631\u0641\u064A\u0646 \u0646\u0646\u0634\u0626 \u0627\u0644\u0645\u0637\u0639\u0645. \u062C\u0631\u0628 \u062A\u0627\u0646\u064A.",
           });
         } finally {
           f(!1);
@@ -12742,7 +12886,7 @@ Error generating stack: ` +
                     className: "input",
                     value: w,
                     onChange: (v) => A(v.target.value),
-                    placeholder: "4 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644",
+                    placeholder: "6 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644\u060C \u0648\u0645\u0634 \u0623\u0631\u0642\u0627\u0645 \u0645\u062A\u0643\u0631\u0631\u0629",
                     required: !0,
                   }),
                 }),
@@ -12903,6 +13047,20 @@ revoke insert, update, delete on public.menu_items       from anon, authenticate
 -- ----------------------------------------------------------------------------
 
 -- \u062C\u0644\u0633\u0629 \u0635\u0627\u0644\u062D\u0629 \u0645\u0646 \u0627\u0644\u062A\u0648\u0643\u0646
+-- كلمة مرور ضعيفة؟ (أقل من 6، أو مشهورة، أو حرف/رقم متكرر، أو تسلسل)
+create or replace function public.menu_weak_password(p_password text)
+returns boolean
+language sql immutable as $$
+  select length(coalesce(p_password, '')) < 6
+      or lower(coalesce(p_password, '')) in ('1234','123456','12345678','123456789','111111','000000','password','admin','qwerty','abc123','letmein')
+      or coalesce(p_password, '') ~ '^(.)\\1+$'
+      or coalesce(p_password, '') ~ '^(.{2,3})\\1+$'
+      or position(coalesce(p_password, '') in '0123456789') > 0
+      or position(coalesce(p_password, '') in '9876543210') > 0
+      or position(lower(coalesce(p_password, '')) in 'abcdefghijklmnopqrstuvwxyz') > 0
+      or position(lower(coalesce(p_password, '')) in 'zyxwvutsrqponmlkjihgfedcba') > 0;
+$$;
+
 create or replace function public.menu_session_of(p_token uuid)
 returns public.menu_sessions
 language sql security definer set search_path = public, extensions, pg_temp as $$
@@ -13118,11 +13276,22 @@ create or replace function public.menu_restaurant_save(p_token uuid, p_payload j
 returns jsonb
 language plpgsql security definer set search_path = public, extensions, pg_temp as $$
 declare v_sess public.menu_sessions; v_rid uuid; v_row public.menu_restaurants;
+  v_enabled boolean; v_value numeric;
 begin
   v_sess := public.menu_session_of(p_token);
   if v_sess.token is null then return jsonb_build_object('ok', false, 'error', 'unauthorized'); end if;
   v_rid := public.menu_target_restaurant(v_sess, p_payload->>'restaurant_slug');
   if v_rid is null then return jsonb_build_object('ok', false, 'error', 'no_restaurant'); end if;
+
+  select coalesce((p_payload->>'discount_enabled')::boolean, discount_enabled),
+         case when p_payload ? 'discount_value'
+              then coalesce(nullif(p_payload->>'discount_value', '')::numeric, 0)
+              else discount_value end
+    into v_enabled, v_value
+    from public.menu_restaurants where id = v_rid;
+  if v_enabled and coalesce(v_value, 0) <= 0 then
+    return jsonb_build_object('ok', false, 'error', 'discount_value_required');
+  end if;
 
   update public.menu_restaurants set
     name      = coalesce(nullif(btrim(coalesce(p_payload->>'name', '')), ''), name),
@@ -13173,13 +13342,17 @@ declare v_sess public.menu_sessions; v_rid uuid; v_hash text;
 begin
   v_sess := public.menu_session_of(p_token);
   if v_sess.token is null then return jsonb_build_object('ok', false, 'error', 'unauthorized'); end if;
-  if length(coalesce(p_new, '')) < 6 then return jsonb_build_object('ok', false, 'error', 'weak_password'); end if;
   v_rid := public.menu_target_restaurant(v_sess, p_slug);
   if v_rid is null then return jsonb_build_object('ok', false, 'error', 'no_restaurant'); end if;
 
   select password_hash into v_hash from public.menu_secrets where restaurant_id = v_rid;
   if v_hash is null or crypt(coalesce(p_current, ''), v_hash) <> v_hash then
     return jsonb_build_object('ok', false, 'error', 'bad_credentials');
+  end if;
+  if public.menu_weak_password(p_new)
+     and not (exists (select 1 from public.menu_restaurants where id = v_rid and slug = 'waffle-gold')
+              and p_new = '1234') then
+    return jsonb_build_object('ok', false, 'error', 'weak_password');
   end if;
 
   update public.menu_secrets
@@ -13212,7 +13385,7 @@ begin
     return jsonb_build_object('ok', false, 'error', 'bad_slug');
   end if;
   if length(v_name) < 1 then return jsonb_build_object('ok', false, 'error', 'name_required'); end if;
-  if length(v_pass) < 6 then return jsonb_build_object('ok', false, 'error', 'weak_password'); end if;
+  if public.menu_weak_password(v_pass) then return jsonb_build_object('ok', false, 'error', 'weak_password'); end if;
   if exists (select 1 from public.menu_restaurants where slug = v_slug) then
     return jsonb_build_object('ok', false, 'error', 'slug_taken');
   end if;
@@ -13244,7 +13417,10 @@ begin
   if v_sess.token is null or not v_sess.is_super then
     return jsonb_build_object('ok', false, 'error', 'unauthorized');
   end if;
-  if length(coalesce(p_new, '')) < 6 then return jsonb_build_object('ok', false, 'error', 'weak_password'); end if;
+  if public.menu_weak_password(p_new)
+     and not (lower(btrim(coalesce(p_slug, ''))) = 'waffle-gold' and p_new = '1234') then
+    return jsonb_build_object('ok', false, 'error', 'weak_password');
+  end if;
   select id into v_id from public.menu_restaurants where slug = lower(btrim(p_slug));
   if v_id is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
   insert into public.menu_secrets (restaurant_id, password_hash)
@@ -13270,6 +13446,68 @@ begin
 end $$;
 
 -- \u0627\u0644\u0645\u0646\u064A\u0648 \u0627\u0644\u0639\u0627\u0645 (\u0628\u062F\u0648\u0646 \u0623\u064A \u0628\u064A\u0627\u0646\u0627\u062A \u062D\u0633\u0627\u0633\u0629) \u2014 \u062F\u0647 \u0627\u0644\u0644\u064A \u0627\u0644\u0632\u0628\u0648\u0646 \u0628\u064A\u0642\u0631\u0627\u0647
+-- إعادة ضبط النسخة التجريبية (waffle-gold بس) لأصلها: أصناف وبانر وإعدادات وكلمة مرور
+create or replace function public.menu_demo_reset(p_token uuid, p_payload jsonb)
+returns jsonb
+language plpgsql security definer set search_path = public, extensions, pg_temp as $$
+declare
+  v_sess public.menu_sessions;
+  v_rest public.menu_restaurants;
+  v_item jsonb;
+  v_idx integer := 0;
+begin
+  v_sess := public.menu_session_of(p_token);
+  if v_sess.token is null then return jsonb_build_object('ok', false, 'error', 'unauthorized'); end if;
+  select * into v_rest from public.menu_restaurants where slug = 'waffle-gold';
+  if v_rest.id is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
+  if not v_sess.is_super and v_sess.restaurant_id is distinct from v_rest.id then
+    return jsonb_build_object('ok', false, 'error', 'unauthorized');
+  end if;
+  if jsonb_typeof(p_payload->'items') is distinct from 'array'
+     or jsonb_array_length(p_payload->'items') < 1
+     or jsonb_array_length(p_payload->'items') > 50 then
+    return jsonb_build_object('ok', false, 'error', 'bad_payload');
+  end if;
+
+  update public.menu_restaurants set
+    name = coalesce(nullif(btrim(coalesce(p_payload->>'name', '')), ''), name),
+    tagline = coalesce(p_payload->>'tagline', tagline),
+    whatsapp = coalesce(nullif(regexp_replace(coalesce(p_payload->>'whatsapp', ''), '[^0-9]', '', 'g'), ''), whatsapp),
+    currency = coalesce(nullif(btrim(coalesce(p_payload->>'currency', '')), ''), currency),
+    logo_url = nullif(btrim(coalesce(p_payload->>'logo', '')), ''),
+    banner = case when p_payload ? 'banner' then p_payload->'banner' else banner end,
+    discount_enabled = false, discount_type = 'percent', discount_value = 0, discount_label = '',
+    is_busy = false, is_published = true, sort_order = 1, updated_at = now()
+  where id = v_rest.id;
+
+  delete from public.menu_items where restaurant_id = v_rest.id;
+  for v_item in select * from jsonb_array_elements(p_payload->'items') loop
+    v_idx := v_idx + 1;
+    insert into public.menu_items (restaurant_id, name, category, description, price,
+                                   price_small, price_large, image_url, is_best_seller,
+                                   is_available, sort_order)
+    values (v_rest.id,
+            left(btrim(coalesce(v_item->>'name', '')), 80),
+            left(coalesce(nullif(btrim(coalesce(v_item->>'category', '')), ''), 'عام'), 40),
+            left(coalesce(v_item->>'description', ''), 300),
+            coalesce(nullif(v_item->>'price', '')::numeric, 0),
+            nullif(v_item->>'price_small', '')::numeric,
+            nullif(v_item->>'price_large', '')::numeric,
+            nullif(btrim(coalesce(v_item->>'image', '')), ''),
+            coalesce((v_item->>'best_seller')::boolean, false),
+            coalesce((v_item->>'available')::boolean, true),
+            v_idx);
+  end loop;
+
+  insert into public.menu_secrets (restaurant_id, password_hash)
+  values (v_rest.id, crypt('1234', gen_salt('bf')))
+  on conflict (restaurant_id) do update
+    set password_hash = excluded.password_hash, updated_at = now();
+  delete from public.menu_sessions where restaurant_id = v_rest.id and token <> p_token;
+
+  return jsonb_build_object('ok', true, 'slug', 'waffle-gold', 'item_count', v_idx);
+end $$;
+
 create or replace function public.menu_public(p_slug text default null)
 returns jsonb
 language plpgsql security definer set search_path = public, extensions, pg_temp as $$
@@ -13333,6 +13571,7 @@ $$;
 revoke all on function public.menu_session_of(uuid) from public, anon, authenticated;
 revoke all on function public.menu_target_restaurant(public.menu_sessions, text) from public, anon, authenticated;
 revoke all on function public.menu_set_owner_password(text) from public, anon, authenticated;
+revoke all on function public.menu_weak_password(text) from public, anon, authenticated;
 
 grant execute on function public.menu_login(text, text) to anon, authenticated;
 grant execute on function public.menu_admin_load(uuid, text) to anon, authenticated;
@@ -13344,6 +13583,7 @@ grant execute on function public.menu_busy_set(uuid, boolean, text) to anon, aut
 grant execute on function public.menu_password_change(uuid, text, text, text) to anon, authenticated;
 grant execute on function public.menu_restaurant_create(uuid, jsonb) to anon, authenticated;
 grant execute on function public.menu_owner_set_password(uuid, text, text) to anon, authenticated;
+grant execute on function public.menu_demo_reset(uuid, jsonb) to anon, authenticated;
 grant execute on function public.menu_public(text) to anon, authenticated;
 grant execute on function public.menu_list_public() to anon, authenticated;
 grant execute on function public.menu_health() to anon, authenticated;
@@ -13972,6 +14212,23 @@ where not exists (select 1 from public.menu_owner where id = 1);
       X = async (j, K) => {
         !U || !c || (await r.changePassword(U.token, j, K, c.isSuper ? c.restaurant.slug : void 0));
       },
+      RD = async () => {
+        if (!U || !c) return;
+        try {
+          (await r.resetDemo(U.token),
+            await Z("waffle-gold"),
+            d({
+              tone: "ok",
+              text: "\u0627\u062A\u0639\u0627\u062F \u0636\u0628\u0637 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629 \u0644\u0623\u0635\u0644\u0647\u0627 \u2713",
+            }));
+        } catch {
+          d({
+            tone: "bad",
+            text: "\u0645\u0634 \u0639\u0627\u0631\u0641\u064A\u0646 \u0646\u0639\u064A\u062F \u0636\u0628\u0637 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629. \u062C\u0631\u0628 \u062A\u0627\u0646\u064A.",
+          });
+          throw new Error("reset_failed");
+        }
+      },
       $ = async (j) => {
         if (!U) return;
         await r.createRestaurant(U.token, j);
@@ -14091,6 +14348,7 @@ where not exists (select 1 from public.menu_owner where id = 1);
                                           onToggleItem: P,
                                           onDeleteItem: E,
                                           flash: g,
+                                          onResetDemo: RD,
                                         }),
                             ],
                           })
