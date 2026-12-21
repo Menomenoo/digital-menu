@@ -23,31 +23,48 @@
 .qrsheet-opt.on{border-color:var(--brand-500);box-shadow:0 0 0 3px var(--brand-100)}
 .qrsheet-opt .nm{font-size:10.5px;font-weight:800;color:var(--ink-2)}
 .qrsheet-opt.on .nm{color:var(--brand-700)}
-.qrsheet-thumb{width:100%;aspect-ratio:105/148;position:relative;overflow:hidden;border-radius:6px;background:#fff;border:1px solid #e8edf3}
+.qrsheet-thumb{width:97.2px;height:137px;flex:none;position:relative;overflow:hidden;border-radius:6px;background:#fff;border:1px solid #e8edf3}
 .qrsheet-thumb .qrsheet{position:absolute;top:0;right:0;transform:scale(.245);transform-origin:top right}
-.qrsheet{width:105mm;height:148mm;box-sizing:border-box;direction:rtl;background:#fff;color:#0f172a;font-family:Cairo,system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;position:relative;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.qrsheet .qs-qr{display:block;width:56mm;height:56mm;background:#fff;image-rendering:pixelated}
-.qrsheet .qs-name{font-weight:900;line-height:1.22;word-break:break-word}
-.qrsheet .qs-tag{font-weight:600;line-height:1.4}
-.qrsheet .qs-line{font-weight:800}
-.qrsheet.d1{justify-content:center;gap:6mm;padding:12mm 11mm;border:0.9mm solid #0f172a}
-.qrsheet.d1 .qs-name{font-size:7.2mm}
-.qrsheet.d1 .qs-tag{font-size:3.7mm;color:#475569;margin-top:-2mm}
-.qrsheet.d1 .qs-line{font-size:4.4mm;border-top:0.4mm solid #0f172a;padding-top:4.5mm;width:100%}
-.qrsheet.d2{justify-content:flex-start;padding:0}
-.qrsheet.d2 .qs-band{width:100%;box-sizing:border-box;background:#0f172a;color:#fff;padding:12mm 8mm 10mm;border-bottom:2.6mm solid #f97316}
-.qrsheet.d2 .qs-name{font-size:7.8mm}
-.qrsheet.d2 .qs-tag{font-size:3.7mm;color:#fdba74;margin-top:2.2mm}
-.qrsheet.d2 .qs-body{flex:1;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8mm;padding:8mm}
-.qrsheet.d2 .qs-qr{width:60mm;height:60mm}
-.qrsheet.d2 .qs-line{font-size:4.6mm;border-bottom:0.6mm solid #f97316;padding-bottom:2mm}
-.qrsheet.d3{justify-content:center;gap:4mm;padding:12mm 10mm;border:0.8mm solid #f97316;border-radius:6mm;background:#fff}
-.qrsheet.d3 .qs-logo{width:26mm;height:26mm;border-radius:50%;overflow:hidden;border:0.7mm solid #f97316;display:flex;align-items:center;justify-content:center;background:#fff7ed;font-size:11mm;font-weight:900;color:#c2410c}
-.qrsheet.d3 .qs-logo img{width:100%;height:100%;object-fit:cover;display:block}
-.qrsheet.d3 .qs-name{font-size:6.6mm;margin-top:1mm}
-.qrsheet.d3 .qs-tag{font-size:3.6mm;color:#475569}
-.qrsheet.d3 .qs-qr{width:52mm;height:52mm;margin:1.5mm 0}
-.qrsheet.d3 .qs-line{font-size:4.4mm;color:#0f172a}
+.qrsheet{width:105mm;height:148mm;box-sizing:border-box;direction:rtl;background:#fff;color:#0f172a;font-family:Cairo,system-ui,-apple-system,sans-serif;display:block;overflow:hidden;position:relative;line-height:1.3;padding:8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qrsheet .qs-card{position:relative;width:100%;height:100%;box-sizing:border-box;border-radius:6.5mm;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:7mm 6mm 5mm}
+.qrsheet .qs-pat{position:absolute;top:0;right:0;width:100%;height:100%;z-index:0}
+.qrsheet .qs-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;width:100%;height:100%}
+.qrsheet .qs-name{font-weight:900;line-height:1.08;word-break:break-word;max-width:100%;font-size:var(--nm)}
+.qrsheet .qs-tag{font-weight:600;line-height:1.3;max-width:97%}
+.qrsheet .qs-lead{font-weight:800;line-height:1.3}
+.qrsheet .qs-panel{background:#fff;border-radius:5mm;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.qrsheet .qs-qr{display:block;background:#fff;image-rendering:pixelated}
+.qrsheet .qs-foot{font-weight:700;letter-spacing:.3px;margin-top:auto}
+.qrsheet .qs-logo{width:13.5mm;height:13.5mm;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:#fff;font-weight:900;font-size:6.5mm}
+.qrsheet .qs-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.qrsheet.d1{--nm:7.6mm}
+.qrsheet.d1 .qs-card{background:#0a5ca8;color:#fff}
+.qrsheet.d1 .qs-pat{color:#fff;opacity:.30}
+.qrsheet.d1 .qs-name{margin-top:9mm}
+.qrsheet.d1 .qs-tag{font-size:3.3mm;margin-top:1.5mm;opacity:.92}
+.qrsheet.d1 .qs-lead{font-size:5mm;margin-top:3.5mm}
+.qrsheet.d1 .qs-panel{width:65mm;height:65mm;padding:5mm;margin-top:6mm}
+.qrsheet.d1 .qs-qr{width:55mm;height:55mm}
+.qrsheet.d1 .qs-foot{font-size:3.4mm;opacity:.95;padding-bottom:1mm}
+.qrsheet.d2{--nm:7.8mm}
+.qrsheet.d2 .qs-card{background:#c2410c;color:#fff}
+.qrsheet.d2 .qs-pat{color:#fff;opacity:.26}
+.qrsheet.d2 .qs-name{margin-top:9mm}
+.qrsheet.d2 .qs-tag{font-size:3.3mm;margin-top:1.5mm;opacity:.92}
+.qrsheet.d2 .qs-lead{font-size:5mm;margin-top:3.5mm}
+.qrsheet.d2 .qs-panel{width:66mm;height:66mm;padding:5mm;margin-top:6mm}
+.qrsheet.d2 .qs-qr{width:56mm;height:56mm}
+.qrsheet.d2 .qs-foot{font-size:3.4mm;opacity:.95;padding-bottom:1mm}
+.qrsheet.d3{--nm:7mm}
+.qrsheet.d3 .qs-card{background:#fff7ee;color:#3b2415;border:1.6mm solid #c2410c}
+.qrsheet.d3 .qs-pat{color:#c2410c;opacity:.17}
+.qrsheet.d3 .qs-logo{margin-top:2mm;border:0.8mm solid #f97316;background:#fff;color:#c2410c}
+.qrsheet.d3 .qs-name{margin-top:2mm;color:#7c2d12}
+.qrsheet.d3 .qs-tag{font-size:3.2mm;margin-top:1mm;color:#8a5a3c}
+.qrsheet.d3 .qs-lead{font-size:4.4mm;margin-top:2.5mm;color:#7c2d12}
+.qrsheet.d3 .qs-panel{width:57mm;height:57mm;padding:4mm;margin-top:5mm;border:0.6mm solid #e7c9a8}
+.qrsheet.d3 .qs-qr{width:49mm;height:49mm}
+.qrsheet.d3 .qs-foot{font-size:3.3mm;color:#8a5a3c;padding-bottom:1mm}
 .qrsheet-printwrap{display:none;direction:ltr}
 @media print{
   body.qrprinting #root{display:none!important}
@@ -11872,9 +11889,9 @@ Error generating stack: ` +
 
   // ===== printable QR sheet: helpers (A6 sticker / table stand) =====
   var QR_DESIGNS = [
-    { id: "d1", name: "نظيف" },
+    { id: "d1", name: "أزرق" },
     { id: "d2", name: "براند" },
-    { id: "d3", name: "باللوجو" },
+    { id: "d3", name: "فاتح" },
   ];
   function qrEsc(t) {
     return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
@@ -11916,42 +11933,57 @@ Error generating stack: ` +
         for (var b = 0; b < l; b++) r.isDark(S, b) && m.fillRect((b + i) * o, (S + i) * o, o, o);
     } catch (w) {}
   }
+  function qsPat() {
+    var d =
+        '<svg class="qs-pat" viewBox="0 0 89 132" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">',
+      i,
+      j;
+    var arcsL = [20, 28, 36, 44],
+      arcsR = [18, 26, 34, 42];
+    for (i = 0; i < arcsL.length; i++) d += '<circle cx="-2" cy="74" r="' + arcsL[i] + '" stroke-width="1"/>';
+    for (i = 0; i < arcsR.length; i++) d += '<circle cx="91" cy="70" r="' + arcsR[i] + '" stroke-width="1"/>';
+    for (i = 0; i < 6; i++) {
+      var lx = -8 + i * 8;
+      d += '<path d="M' + lx + ' 132 L32 ' + (100 + lx) + '" stroke-width="0.8"/>';
+    }
+    for (i = 0; i < 6; i++) {
+      var rx = 97 - i * 8;
+      d += '<path d="M' + rx + ' 132 L57 ' + (189 - rx) + '" stroke-width="0.8"/>';
+    }
+    var stars = [[10, 12], [79, 12]],
+      dirs = [[0, 1], [1, 0], [0.707, 0.707], [-0.707, 0.707]];
+    for (i = 0; i < stars.length; i++)
+      for (j = 0; j < dirs.length; j++) {
+        var cx = stars[i][0],
+          cy = stars[i][1],
+          dx = dirs[j][0] * 4.8,
+          dy = dirs[j][1] * 4.8;
+        d +=
+          '<path d="M' + (cx - dx) + ' ' + (cy - dy) + ' L' + (cx + dx) + ' ' + (cy + dy) + '" stroke-width="1.1"/>';
+      }
+    return d + "</svg>";
+  }
   function qrSheetMarkup(e, t) {
     var n = qrEsc((t && t.name) || "المطعم"),
-      r = qrEsc((t && t.tagline) || ""),
       l = (t && t.logo) || "",
-      i = "امسح الكود وشوف المنيو",
+      lead = "امسح الباركود<br>واطلب أكلتك<br>المفضلة",
       a = '<canvas class="qs-qr" data-qr="1" role="img" aria-label="كود QR"></canvas>',
-      o = n.trim().charAt(0) || "؟";
-    return e === "d2"
-      ? '<div class="qrsheet d2"><div class="qs-band"><div class="qs-name">' +
-          n +
-          "</div>" +
-          (r ? '<div class="qs-tag">' + r + "</div>" : "") +
-          '</div><div class="qs-body">' +
-          a +
-          '<div class="qs-line">' +
-          i +
-          "</div></div></div>"
-      : e === "d3"
-        ? '<div class="qrsheet d3"><div class="qs-logo">' +
-          (l ? '<img src="' + qrEsc(l) + '" alt="">' : "<span>" + qrEsc(o) + "</span>") +
-          '</div><div class="qs-name">' +
-          n +
-          "</div>" +
-          (r ? '<div class="qs-tag">' + r + "</div>" : "") +
-          a +
-          '<div class="qs-line">' +
-          i +
-          "</div></div>"
-        : '<div class="qrsheet d1"><div class="qs-name">' +
-          n +
-          "</div>" +
-          (r ? '<div class="qs-tag">' + r + "</div>" : "") +
-          a +
-          '<div class="qs-line">' +
-          i +
-          "</div></div>";
+      o = n.trim().charAt(0) || "؟",
+      logo = l ? '<img src="' + qrEsc(l) + '" alt="">' : "<span>" + qrEsc(o) + "</span>",
+      plain = (t && t.name) || "المطعم",
+      nmStyle =
+        plain.length > 20
+          ? ' style="font-size:calc(var(--nm)*0.74)"'
+          : plain.length > 12
+            ? ' style="font-size:calc(var(--nm)*0.86)"'
+            : "",
+      inner =
+        (e === "d3" ? '<div class="qs-logo">' + logo + "</div>" : "") +
+        '<div class="qs-name"' + nmStyle + ">" + n + "</div>" +
+        '<div class="qs-lead">' + lead + "</div>" +
+        '<div class="qs-panel">' + a + "</div>" +
+        '<div class="qs-foot">نورتونا</div>';
+    return '<div class="qrsheet ' + e + '"><div class="qs-card">' + qsPat() + '<div class="qs-in">' + inner + "</div></div></div>";
   }
   function openQrSheet(e, t) {
     var n = document.createElement("div");
@@ -12124,12 +12156,12 @@ Error generating stack: ` +
                   children: [
                     (0, p.jsxs)("div", {
                       className: "qs-h",
-                      children: [(0, p.jsx)(J, { name: "print", size: 15 }), " ورقة الباركود للطباعة"],
+                      children: [(0, p.jsx)(J, { name: "print", size: 15 }), " ستيكر الباركود للطباعة"],
                     }),
                     (0, p.jsx)("p", {
                       className: "hint",
                       children:
-                        "اختار الشكل اللي يعجبك، واطبع الورقة على ستيكر أو ستاند. مقاسها A6 وبتتقص من الحواف البيضا.",
+                        "اختار الستيكر اللي يعجبك واطبعه. مقاسه A6 وبيتقص من الحواف البيضا.",
                     }),
                     (0, p.jsx)("div", {
                       className: "qrsheet-grid",
