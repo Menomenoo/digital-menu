@@ -9685,6 +9685,20 @@ Error generating stack: ` +
           }),
           (l.src = r));
       }),
+    upImg = async (dataUrl) => {
+      let cfg = Si();
+      if (!cfg) throw new Error("image_upload_failed");
+      let blob = await (await fetch(dataUrl)).blob();
+      if (blob.size > 1048576) throw new Error("image_upload_failed");
+      let path = "uploads/" + Date.now() + "-" + Math.random().toString(36).slice(2, 10) + ".jpg",
+        res = await fetch(cfg.url + "/storage/v1/object/menu-images/" + path, {
+          method: "POST",
+          headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key, "Content-Type": "image/jpeg" },
+          body: blob,
+        });
+      if (!res.ok) throw new Error("image_upload_failed");
+      return cfg.url + "/storage/v1/object/public/menu-images/" + path;
+    },
     Zo = async (e, t = 760, n = 12e4) => {
       let r = await D0(e),
         l = Math.min(1, t / Math.max(r.w, r.h)),
@@ -9698,7 +9712,7 @@ Error generating stack: ` +
         ((b.fillStyle = "#ffffff"), b.fillRect(0, 0, i, a), r.draw(b, i, a));
         for (let w = 0.72; w >= 0.4; w -= 0.08) {
           let A = S.toDataURL("image/jpeg", w);
-          if (A.length <= n) return A;
+          if (A.length <= n) return await upImg(A);
           if (w <= 0.42 && m < 3) break;
         }
         ((i = Math.round(i * 0.82)), (a = Math.round(a * 0.82)));
@@ -9707,7 +9721,7 @@ Error generating stack: ` +
       ((o.width = i), (o.height = a));
       let s = o.getContext("2d");
       if (!s) throw new Error("canvas_unavailable");
-      return ((s.fillStyle = "#ffffff"), s.fillRect(0, 0, i, a), r.draw(s, i, a), o.toDataURL("image/jpeg", 0.4));
+      return await upImg(((s.fillStyle = "#ffffff"), s.fillRect(0, 0, i, a), r.draw(s, i, a), o.toDataURL("image/jpeg", 0.4)));
     },
     wi = new Map(),
     ki = () => typeof window < "u" && !!window.localStorage,
@@ -10034,8 +10048,8 @@ Error generating stack: ` +
     wn = (e) => Se.set(Oo, JSON.stringify(e)),
     hf = (e, t) =>
       t
-        ? e.restaurants.find((n) => n.slug === t && n.isPublished !== !1) || null
-        : e.restaurants.find((n) => n.isPublished !== !1) || e.restaurants[0] || null,
+        ? e.restaurants.find((n) => n.slug === t) || null
+        : e.restaurants[0] || null,
     er = (e) => ({
       slug: e.slug,
       name: e.name,
@@ -10066,9 +10080,7 @@ Error generating stack: ` +
         return { restaurant: er(t), items: t.items };
       },
       async listPublic() {
-        return ut()
-          .restaurants.filter((e) => e.isPublished !== !1)
-          .map(er);
+        return ut().restaurants.map(er);
       },
       async login(e, t) {
         let n = ut(),
@@ -10136,7 +10148,7 @@ Error generating stack: ` +
             banner: t.banner ?? l.banner,
             discount: t.discount ? normDiscount(t.discount) : l.discount,
             isBusy: t.isBusy ?? l.isBusy,
-            isPublished: t.isPublished ?? l.isPublished,
+            isPublished: !0,
           }),
           wn(r),
           er(l)
@@ -10310,8 +10322,7 @@ Error generating stack: ` +
               (s.discount_label = a.discount.label || ""),
               (s.discount_scope = a.discount.scope === "category" ? "category" : "all"),
               (s.discount_category = a.discount.scope === "category" ? a.discount.category || "" : "")),
-            a.isBusy !== void 0 && (s.is_busy = a.isBusy),
-            a.isPublished !== void 0 && (s.is_published = a.isPublished));
+            a.isBusy !== void 0 && (s.is_busy = a.isBusy));
           let m = n(await t("menu_restaurant_save", { p_token: i, p_payload: s }));
           return r(m.restaurant);
         },
@@ -10532,7 +10543,7 @@ Error generating stack: ` +
                   className: `card ${h ? "" : "off"}`,
                   children: [
                     c.image
-                      ? (0, x.jsx)("img", { className: "thumb", src: c.image, alt: c.name, loading: "lazy" })
+                      ? (0, x.jsx)("img", { className: "thumb", src: c.image, alt: c.name, loading: "lazy", decoding: "async", width: 92, height: 92 })
                       : (0, x.jsx)("div", { className: "thumb" }),
                     (0, x.jsxs)("div", {
                       className: "body",
@@ -11695,9 +11706,7 @@ Error generating stack: ` +
             let Y = await Zo(G);
             g(Y);
           } catch {
-            L(
-              "\u0645\u0634 \u0639\u0627\u0631\u0641\u064A\u0646 \u0646\u0642\u0631\u0627 \u0627\u0644\u0635\u0648\u0631\u0629 \u062F\u064A. \u062C\u0631\u0628 \u0635\u0648\u0631\u0629 \u062A\u0627\u0646\u064A\u0629 \u0645\u0646 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627.",
-            );
+            L("\u0627\u0644\u0635\u0648\u0631\u0629 \u0645\u062A\u0631\u0641\u0639\u062A\u0634 \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A");
           } finally {
             k(!1);
           }
@@ -12208,7 +12217,9 @@ Error generating stack: ` +
         if (Y)
           try {
             U(await Zo(Y, 320, 6e4));
-          } catch {}
+          } catch {
+            V("\u0627\u0644\u0635\u0648\u0631\u0629 \u0645\u062A\u0631\u0641\u0639\u062A\u0634 \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A");
+          }
       },
       G = async () => {
         try {
@@ -12222,7 +12233,7 @@ Error generating stack: ` +
       },
       qrPrint = () => {
         if (!a) {
-          setQrNote("لينك المنيو لسه مش جاهز — انشر المطعم الأول.");
+          setQrNote("لينك المنيو لسه مش جاهز — جرّب تاني.");
           return;
         }
         if (Or()) {
@@ -12737,28 +12748,7 @@ Error generating stack: ` +
                   : null,
               ],
             }),
-            i
-              ? (0, p.jsxs)("div", {
-                  className: "panel",
-                  children: [
-                    (0, p.jsxs)("h3", {
-                      children: [(0, p.jsx)(J, { name: "alert", size: 15 }), " \u0627\u0644\u0646\u0634\u0631"],
-                    }),
-                    (0, p.jsx)(Vr, {
-                      on: e.isPublished !== !1,
-                      onChange: (Y) => t({ isPublished: Y }),
-                      label:
-                        e.isPublished !== !1
-                          ? "\u0627\u0644\u0645\u0646\u064A\u0648 \u0645\u0646\u0634\u0648\u0631 \u0644\u0644\u0632\u0628\u0627\u0626\u0646"
-                          : "\u0627\u0644\u0645\u0646\u064A\u0648 \u0645\u0642\u0641\u0648\u0644 \u0639\u0646 \u0627\u0644\u0632\u0628\u0627\u0626\u0646",
-                      sub:
-                        e.isPublished !== !1
-                          ? "\u0644\u0648 \u0642\u0641\u0644\u062A\u0647\u060C \u0627\u0644\u0631\u0627\u0628\u0637 \u0645\u0634 \u0647\u064A\u0641\u062A\u062D \u0644\u062D\u062F"
-                          : "\u0627\u0644\u0632\u0628\u0627\u0626\u0646 \u0645\u0634 \u0634\u0627\u064A\u0641\u064A\u0646 \u0627\u0644\u0645\u0646\u064A\u0648 \u062F\u0644\u0648\u0642\u062A\u064A \u2014 \u0634\u063A\u0651\u0644\u0647 \u0639\u0634\u0627\u0646 \u064A\u0641\u062A\u062D \u0644\u0647\u0645",
-                    }),
-                  ],
-                })
-              : null,
+            null,
           ],
         }),
       ],
@@ -12873,9 +12863,7 @@ Error generating stack: ` +
                             (0, p.jsx)("span", {
                               children: [
                                 "\u00b7 ",
-                                v.isPublished === !1
-                                  ? "\u0645\u062e\u0641\u064a"
-                                  : v.isBusy
+                                v.isBusy
                                     ? "\u0645\u0642\u0641\u0648\u0644"
                                     : "\u0645\u0641\u062a\u0648\u062d",
                                 v.itemCount != null ? " \u00b7 " + v.itemCount + " \u0635\u0646\u0641" : "",
@@ -13009,6 +12997,7 @@ create table if not exists public.menu_restaurants (
   whatsapp      text not null default '',
   currency      text not null default '\u062C.\u0645',
   logo_url      text,
+  logo_b64_backup text,
   banner        jsonb not null default '{"tag":"","title":"","desc":""}'::jsonb,
   discount_enabled boolean not null default false,
   discount_type    text not null default 'percent',
@@ -13030,6 +13019,8 @@ alter table public.menu_restaurants add column if not exists discount_value   nu
 alter table public.menu_restaurants add column if not exists discount_label   text not null default '';
 alter table public.menu_restaurants add column if not exists discount_scope   text not null default 'all';
 alter table public.menu_restaurants add column if not exists discount_category text not null default '';
+alter table public.menu_restaurants add column if not exists logo_b64_backup text;
+alter table public.menu_items add column if not exists image_b64_backup text;
 
 -- \u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0645\u0631\u0648\u0631 (\u0645\u0634\u0641\u0651\u0631\u0629). \u0627\u0644\u062C\u062F\u0648\u0644 \u062F\u0647 \u0645\u0642\u0641\u0648\u0644 \u062A\u0645\u0627\u0645\u0627\u064B \u0639\u0644\u0649 \u0627\u0644\u0640 API:
 -- \u0645\u0641\u064A\u0634 \u0623\u064A policy\u060C \u0641\u0645\u062D\u062F\u0634 \u064A\u0642\u062F\u0631 \u064A\u0642\u0631\u0623\u0647 \u0628\u0627\u0644\u0640 anon key.
@@ -13050,6 +13041,7 @@ create table if not exists public.menu_items (
   price_small    numeric(10,2) check (price_small is null or price_small >= 0),
   price_large    numeric(10,2) check (price_large is null or price_large >= 0),
   image_url      text check (image_url is null or length(image_url) <= 400000),
+  image_b64_backup text,
   is_best_seller boolean not null default false,
   is_available   boolean not null default true,
   sort_order     integer not null default 0,
@@ -13095,16 +13087,12 @@ alter table public.menu_owner            enable row level security;
 -- \u0627\u0644\u0632\u0627\u0626\u0631 \u064A\u0642\u0631\u0623 \u0627\u0644\u0645\u0637\u0627\u0639\u0645 \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0629 \u0641\u0642\u0637
 drop policy if exists menu_restaurants_public_read on public.menu_restaurants;
 create policy menu_restaurants_public_read on public.menu_restaurants
-  for select to anon, authenticated using (is_published);
+  for select to anon, authenticated using (true);
 
 -- \u0627\u0644\u0632\u0627\u0626\u0631 \u064A\u0642\u0631\u0623 \u0623\u0635\u0646\u0627\u0641 \u0627\u0644\u0645\u0637\u0627\u0639\u0645 \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0629 \u0641\u0642\u0637
 drop policy if exists menu_items_public_read on public.menu_items;
 create policy menu_items_public_read on public.menu_items
-  for select to anon, authenticated
-  using (exists (
-    select 1 from public.menu_restaurants r
-    where r.id = menu_items.restaurant_id and r.is_published
-  ));
+  for select to anon, authenticated using (true);
 
 -- \u0645\u0646\u0639 \u0623\u064A \u0635\u0644\u0627\u062D\u064A\u0629 \u0645\u0628\u0627\u0634\u0631\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u062F\u0627\u0648\u0644 \u0627\u0644\u062D\u0633\u0627\u0633\u0629
 revoke all on public.menu_secrets        from anon, authenticated;
@@ -13113,6 +13101,29 @@ revoke all on public.menu_login_attempts from anon, authenticated;
 revoke all on public.menu_owner          from anon, authenticated;
 revoke insert, update, delete on public.menu_restaurants from anon, authenticated;
 revoke insert, update, delete on public.menu_items       from anon, authenticated;
+
+-- الأعمدة الاحتياطية (base64 القديمة) ما تتقريش من الزائر أبداً
+revoke select on public.menu_restaurants from anon, authenticated;
+revoke select on public.menu_items from anon, authenticated;
+grant select (id, slug, name, tagline, whatsapp, currency, logo_url, banner,
+  discount_enabled, discount_type, discount_value, discount_label,
+  discount_scope, discount_category, is_busy, is_published, sort_order,
+  created_at, updated_at) on public.menu_restaurants to anon, authenticated;
+grant select (id, restaurant_id, name, category, description, price,
+  price_small, price_large, image_url, is_best_seller, is_available,
+  sort_order, created_at, updated_at) on public.menu_items to anon, authenticated;
+
+-- صور الأصناف واللوجو في Supabase Storage (قراءة عامة، رفع بحد 1 ميجا)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('menu-images', 'menu-images', true, 1048576, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 1048576,
+  allowed_mime_types = array['image/jpeg','image/png','image/webp'];
+drop policy if exists menu_images_public_read on storage.objects;
+create policy menu_images_public_read on storage.objects
+  for select to anon, authenticated using (bucket_id = 'menu-images');
+drop policy if exists menu_images_insert on storage.objects;
+create policy menu_images_insert on storage.objects
+  for insert to anon, authenticated with check (bucket_id = 'menu-images');
 
 -- ----------------------------------------------------------------------------
 -- 3) \u0627\u0644\u062F\u0648\u0627\u0644 (\u0643\u0644 \u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0628\u062A\u0645\u0631 \u0645\u0646 \u0647\u0646\u0627\u060C \u0648\u0627\u0644\u0628\u0627\u0642\u064A \u0645\u062D\u0645\u064A \u0628\u0627\u0644\u062C\u0644\u0633\u0629)
@@ -13212,7 +13223,7 @@ begin
 
   if v_sess.is_super then
     select coalesce(jsonb_agg(jsonb_build_object(
-             'slug', r.slug, 'name', r.name, 'is_published', r.is_published,
+             'slug', r.slug, 'name', r.name,
              'is_busy', r.is_busy, 'updated_at', r.updated_at,
              'item_count', (select count(*) from public.menu_items i where i.restaurant_id = r.id)
            ) order by r.sort_order, r.name), '[]'::jsonb)
@@ -13230,12 +13241,12 @@ begin
     return jsonb_build_object('ok', false, 'error', 'not_found');
   end if;
 
-  select coalesce(jsonb_agg(to_jsonb(i) order by i.sort_order, i.created_at), '[]'::jsonb)
+  select coalesce(jsonb_agg((to_jsonb(i) - 'image_b64_backup') order by i.sort_order, i.created_at), '[]'::jsonb)
     into v_items
     from public.menu_items i where i.restaurant_id = v_rest.id;
 
   return jsonb_build_object('ok', true, 'is_super', v_sess.is_super,
-                            'restaurant', to_jsonb(v_rest) - 'id',
+                            'restaurant', to_jsonb(v_rest) - 'id' - 'logo_b64_backup',
                             'items', v_items,
                             'restaurants', coalesce(v_list, '[]'::jsonb));
 end $$;
@@ -13279,6 +13290,7 @@ begin
 
   if length(v_name) < 1 then return jsonb_build_object('ok', false, 'error', 'name_required'); end if;
   if length(v_img) > 400000 then return jsonb_build_object('ok', false, 'error', 'image_too_large'); end if;
+  if v_img like 'data:%' then return jsonb_build_object('ok', false, 'error', 'image_upload_failed'); end if;
   if v_p < 0 or coalesce(v_ps, 0) < 0 or coalesce(v_pl, 0) < 0 then
     return jsonb_build_object('ok', false, 'error', 'bad_price');
   end if;
@@ -13308,7 +13320,7 @@ begin
     if v_row.id is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
   end if;
 
-  return jsonb_build_object('ok', true, 'item', to_jsonb(v_row));
+  return jsonb_build_object('ok', true, 'item', to_jsonb(v_row) - 'image_b64_backup');
 end $$;
 
 -- \u062D\u0630\u0641 \u0635\u0646\u0641
@@ -13340,7 +13352,7 @@ begin
    where id = p_item_id and restaurant_id = v_rid
    returning * into v_row;
   if v_row.id is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
-  return jsonb_build_object('ok', true, 'item', to_jsonb(v_row));
+  return jsonb_build_object('ok', true, 'item', to_jsonb(v_row) - 'image_b64_backup');
 end $$;
 
 -- \u062D\u0641\u0638 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0637\u0639\u0645 \u0648\u0627\u0644\u0628\u0627\u0646\u0631
@@ -13361,6 +13373,9 @@ begin
               else discount_value end
     into v_enabled, v_value
     from public.menu_restaurants where id = v_rid;
+  if coalesce(p_payload->>'logo','') like 'data:%' then
+    return jsonb_build_object('ok', false, 'error', 'image_upload_failed');
+  end if;
   if v_enabled and coalesce(v_value, 0) <= 0 then
     return jsonb_build_object('ok', false, 'error', 'discount_value_required');
   end if;
@@ -13397,13 +13412,13 @@ begin
                                    then left(btrim(coalesce(p_payload->>'discount_category', '')), 40) else '' end
                              else discount_category end,
     is_busy   = coalesce((p_payload->>'is_busy')::boolean, is_busy),
-    is_published = coalesce((p_payload->>'is_published')::boolean, is_published),
+    is_published = true,
     updated_at = now()
   where id = v_rid
   returning * into v_row;
 
   if v_row.id is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
-  return jsonb_build_object('ok', true, 'restaurant', to_jsonb(v_row) - 'id');
+  return jsonb_build_object('ok', true, 'restaurant', to_jsonb(v_row) - 'id' - 'logo_b64_backup');
 end $$;
 
 -- \u062A\u0634\u063A\u064A\u0644 / \u0625\u064A\u0642\u0627\u0641 \u0648\u0636\u0639 \u0627\u0644\u0645\u0634\u063A\u0648\u0644
@@ -13552,7 +13567,8 @@ select 1, jsonb_build_object(
     from public.menu_items i where i.restaurant_id = r.id), '[]'::jsonb))
 from public.menu_restaurants r where r.slug = 'waffle-gold'
   and exists (select 1 from public.menu_items i where i.restaurant_id = r.id and coalesce(i.image_url,'') <> '')
-on conflict (id) do nothing;
+on conflict (id) do update set payload = excluded.payload, updated_at = now()
+  where menu_demo_seed.payload::text like '%data:image%';
 
 -- إعادة ضبط النسخة التجريبية (waffle-gold بس) لأصلها: أصناف وبانر وإعدادات وكلمة مرور
 create or replace function public.menu_demo_reset(p_token uuid, p_payload jsonb)
@@ -13627,10 +13643,10 @@ declare
 begin
   if p_slug is null or btrim(p_slug) = '' then
     select * into v_rest from public.menu_restaurants
-     where is_published order by sort_order, created_at limit 1;
+     order by sort_order, created_at limit 1;
   else
     select * into v_rest from public.menu_restaurants
-     where slug = lower(btrim(p_slug)) and is_published;
+     where slug = lower(btrim(p_slug));
   end if;
 
   if v_rest.id is null then
@@ -13673,7 +13689,7 @@ language sql security definer set search_path = public, extensions, pg_temp as $
   select coalesce(jsonb_agg(jsonb_build_object('slug', slug, 'name', name,
            'tagline', tagline, 'logo', logo_url, 'is_busy', is_busy)
          order by sort_order, name), '[]'::jsonb)
-  from public.menu_restaurants where is_published;
+  from public.menu_restaurants;
 $$;
 
 -- \u0627\u062E\u062A\u0628\u0627\u0631 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0645\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642
