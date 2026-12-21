@@ -13487,6 +13487,9 @@ begin
   end if;
   if length(v_name) < 1 then return jsonb_build_object('ok', false, 'error', 'name_required'); end if;
   if public.menu_weak_password(v_pass) then return jsonb_build_object('ok', false, 'error', 'weak_password'); end if;
+  if coalesce(p_payload->>'logo', '') like 'data:%' then
+    return jsonb_build_object('ok', false, 'error', 'image_upload_failed');
+  end if;
   if exists (select 1 from public.menu_restaurants where slug = v_slug) then
     return jsonb_build_object('ok', false, 'error', 'slug_taken');
   end if;
@@ -13579,6 +13582,7 @@ declare
   v_rest public.menu_restaurants;
   v_item jsonb;
   v_idx integer := 0;
+  v_backups jsonb := '{}'::jsonb;
 begin
   v_sess := public.menu_session_of(p_token);
   if v_sess.token is null then return jsonb_build_object('ok', false, 'error', 'unauthorized'); end if;
@@ -13606,12 +13610,15 @@ begin
     is_busy = false, is_published = true, sort_order = 1, updated_at = now()
   where id = v_rest.id;
 
+  select coalesce(jsonb_object_agg(image_url, image_b64_backup), '{}'::jsonb) into v_backups
+    from public.menu_items
+   where restaurant_id = v_rest.id and image_url is not null and coalesce(image_b64_backup, '') <> '';
   delete from public.menu_items where restaurant_id = v_rest.id;
   for v_item in select * from jsonb_array_elements(p_payload->'items') loop
     v_idx := v_idx + 1;
     insert into public.menu_items (restaurant_id, name, category, description, price,
                                    price_small, price_large, image_url, is_best_seller,
-                                   is_available, sort_order)
+                                   is_available, sort_order, image_b64_backup)
     values (v_rest.id,
             left(btrim(coalesce(v_item->>'name', '')), 80),
             left(coalesce(nullif(btrim(coalesce(v_item->>'category', '')), ''), 'عام'), 40),
@@ -13622,7 +13629,8 @@ begin
             nullif(btrim(coalesce(v_item->>'image', '')), ''),
             coalesce((v_item->>'best_seller')::boolean, false),
             coalesce((v_item->>'available')::boolean, true),
-            v_idx);
+            v_idx,
+            v_backups->>nullif(btrim(coalesce(v_item->>'image', '')), ''));
   end loop;
 
   insert into public.menu_secrets (restaurant_id, password_hash)
