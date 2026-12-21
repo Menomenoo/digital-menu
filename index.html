@@ -19,6 +19,47 @@
 .total-row.disc{font-weight:800;color:#15803d;font-size:12.5px;border-top:0;padding-top:2px;margin-top:2px}
 .total-row.disc .v{color:#15803d;font-size:13.5px}
 
+/* ===== customer menu theme (per restaurant) ===== */
+.cust-theme{--accent:#f97316;--accent-light:#fb923c;--accent-mid:#ea580c;--accent-strong:#c2410c;--accent-deep:#9a3412;--accent-soft:#fff7ed;--accent-soft2:#ffedd5;--accent-border:#fed7aa;--accent-glow:#fbbf24;--on-accent:#0f172a;--accent-shadow:#ea580ccc;--accent-ring:#f973161f}
+.cust-theme .appbar{background:linear-gradient(160deg,var(--accent-light) 0%,var(--accent) 45%,var(--accent-mid) 100%);color:var(--on-accent);box-shadow:0 10px 24px -14px var(--accent-shadow)}
+.cust-theme .brandrow .tag{color:var(--on-accent);opacity:.85}
+.cust-theme .iconbtn{color:var(--on-accent);background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3)}
+.cust-theme .tablepill{color:var(--accent-strong)}
+.cust-theme .tablepill button{color:var(--accent-strong)}
+.cust-theme .hero{background:linear-gradient(135deg,var(--accent-light),var(--accent-mid) 75%);color:var(--on-accent);box-shadow:0 12px 26px -18px var(--accent-shadow)}
+.cust-theme .hero p{color:var(--on-accent);opacity:.88}
+.cust-theme .search input:focus{border-color:var(--accent-border);box-shadow:0 0 0 3px var(--accent-ring)}
+.cust-theme .cat.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 8px 16px -10px var(--accent-shadow)}
+.cust-theme .size.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.cust-theme .tgrid button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.cust-theme .badge.hot{background:var(--accent-soft2);color:var(--accent-strong)}
+.cust-theme .price{color:var(--accent-strong)}
+.cust-theme .addbtn{background:var(--accent-soft);color:var(--accent-strong);border-color:var(--accent-soft2)}
+.cust-theme .addbtn:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.cust-theme .discountline{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent-deep)}
+.cust-theme .discountline .ds{color:var(--accent-strong)}
+.cust-theme .cartbar .count{background:var(--accent);color:var(--on-accent)}
+.cust-theme .cartbar .go{color:var(--accent-glow)}
+.cust-theme .btn.wa{background:var(--accent);color:var(--on-accent);box-shadow:0 10px 20px -12px var(--accent-shadow)}
+.cust-theme .btn.primary{background:var(--accent);color:var(--on-accent);box-shadow:0 10px 20px -12px var(--accent-shadow)}
+.cust-theme .total-row .v{color:var(--accent-strong)}
+.cust-theme .total-row.disc .v{color:#15803d}
+.cust-theme .total-row.sub .v{color:#475569}
+.cust-theme .upsell button{background:var(--accent-soft);border-color:var(--accent-soft2)}
+.cust-theme .upsell .n{color:var(--accent-deep)}
+.cust-theme .upsell .p{color:var(--accent-strong)}
+.cust-theme .segmented button.on{color:var(--accent-strong)}
+.cust-theme .input:focus,.cust-theme .textarea:focus,.cust-theme .select:focus{border-color:var(--accent-border);box-shadow:0 0 0 3px var(--accent-ring)}
+.theme-dots{display:flex;gap:12px;flex-wrap:wrap}
+.theme-dot{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--ink-2);background:none;border:0;cursor:pointer;padding:2px}
+.theme-dot .dot{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;border:2px solid rgba(15,23,42,.12)}
+.theme-dot.on{color:var(--ink)}
+.theme-dot.on .dot{box-shadow:0 0 0 3px #fff,0 0 0 6px #0f172a}
+.owner-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.owner-stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:11px 8px;text-align:center}
+.owner-stat .n{font-size:19px;font-weight:900}
+.owner-stat .t{font-size:11px;font-weight:800;color:var(--ink-2);margin-top:2px}
+
 /* ===== printable QR sheet (A6) ===== */
 .qrsheet-chooser{width:100%;display:flex;flex-direction:column;gap:9px;padding-top:12px;border-top:1px dashed var(--line)}
 .qrsheet-chooser .qs-h{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--ink)}
@@ -9598,10 +9639,72 @@ Error generating stack: ` +
         /[0-9\u0660-\u0669]|%|\u066A/.test(n);
     },
     discountLabel = (e) => {
-      let t = e && e.label ? e.label : "خصم",
-        base = e && e.type === "percent" ? `${t} (${e.value}%)` : t;
+      let t = String((e && e.label) || "خصم").replace(/%+/g, "%").replace(/٪+/g, "%").trim() || "خصم",
+        base;
+      if (e && e.type === "percent") {
+        t = t.replace(/\s*\(?\d+(?:\.\d+)?\s*%\)?\s*$/, "").replace(/\s*%\s*$/, "").trim() || "خصم";
+        base = `${t} (${e.value}%)`;
+      } else base = t;
       return e && e.scope === "category" && e.category ? `${base} على قسم ${e.category}` : base;
     },
+    MENU_THEMES = [
+      { id: "orange", name: "برتقالي", light: "#fb923c", accent: "#f97316", mid: "#ea580c", strong: "#c2410c", deep: "#9a3412", soft: "#fff7ed", soft2: "#ffedd5", border: "#fed7aa", on: "#0f172a", glow: "#fbbf24" },
+      { id: "red", name: "أحمر", light: "#dc2626", accent: "#dc2626", mid: "#b91c1c", strong: "#991b1b", deep: "#7f1d1d", soft: "#fef2f2", soft2: "#fee2e2", border: "#fecaca", on: "#ffffff", glow: "#fca5a5" },
+      { id: "gold", name: "ذهبي", light: "#fbbf24", accent: "#d97706", mid: "#d97706", strong: "#92400e", deep: "#78350f", soft: "#fffbeb", soft2: "#fef3c7", border: "#fde68a", on: "#0f172a", glow: "#fcd34d" },
+      { id: "green", name: "أخضر", light: "#15803d", accent: "#15803d", mid: "#166534", strong: "#14532d", deep: "#14532d", soft: "#f0fdf4", soft2: "#dcfce7", border: "#bbf7d0", on: "#ffffff", glow: "#86efac" },
+      { id: "blue", name: "أزرق", light: "#2563eb", accent: "#2563eb", mid: "#1d4ed8", strong: "#1e40af", deep: "#1e3a8a", soft: "#eff6ff", soft2: "#dbeafe", border: "#bfdbfe", on: "#ffffff", glow: "#93c5fd" },
+    ],
+    normHex = (e) => {
+      let t = String(e || "").trim().toLowerCase();
+      if (/^#[0-9a-f]{3}$/.test(t)) t = "#" + t[1] + t[1] + t[2] + t[2] + t[3] + t[3];
+      return /^#[0-9a-f]{6}$/.test(t) ? t : "";
+    },
+    hexRgb = (e) => [1, 3, 5].map((i) => parseInt(e.slice(i, i + 2), 16)),
+    rgbHex = (e) => "#" + e.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join(""),
+    mixHex = (a, b, t) => {
+      let A = hexRgb(a), B = hexRgb(b);
+      return rgbHex(A.map((v, i) => v + (B[i] - v) * t));
+    },
+    lumHex = (e) => {
+      let c = hexRgb(e).map((v) => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    },
+    contrastHex = (a, b) => {
+      let x = lumHex(a), y = lumHex(b);
+      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    },
+    themePalette = (theme, accent) => {
+      let custom = normHex(accent);
+      if (!custom) return MENU_THEMES.find((t) => t.id === theme) || MENU_THEMES[0];
+      let on = contrastHex(custom, "#ffffff") >= contrastHex(custom, "#0f172a") ? "#ffffff" : "#0f172a",
+        strong = custom, glow = custom, i;
+      for (i = 0; i < 16 && contrastHex(strong, "#ffffff") < 4.5; i++) strong = mixHex(strong, "#000000", 0.14);
+      for (i = 0; i < 16 && contrastHex(glow, "#0f172a") < 4.5; i++) glow = mixHex(glow, "#ffffff", 0.16);
+      let mid = mixHex(custom, "#000000", 0.12);
+      if (contrastHex(on, mid) < 4.5) mid = custom;
+      return {
+        id: "custom", name: "لون مخصص",
+        light: on === "#ffffff" ? custom : mixHex(custom, "#ffffff", 0.22),
+        accent: custom, mid, strong, deep: mixHex(strong, "#000000", 0.18),
+        soft: mixHex(custom, "#ffffff", 0.93), soft2: mixHex(custom, "#ffffff", 0.86),
+        border: mixHex(custom, "#ffffff", 0.68), on, glow,
+      };
+    },
+    themeStyle = (rest) => {
+      let p = themePalette(rest && rest.theme, rest && rest.accent);
+      return {
+        "--accent": p.accent, "--accent-light": p.light, "--accent-mid": p.mid,
+        "--accent-strong": p.strong, "--accent-deep": p.deep, "--accent-soft": p.soft,
+        "--accent-soft2": p.soft2, "--accent-border": p.border, "--accent-glow": p.glow,
+        "--on-accent": p.on, "--accent-shadow": p.mid + "cc", "--accent-ring": p.accent + "2e",
+        "--brand-50": p.soft, "--brand-100": p.soft2, "--brand-200": p.border,
+        "--brand-300": p.border, "--brand-500": p.accent, "--brand-600": p.mid, "--brand-700": p.strong,
+      };
+    },
+    arNum = (e) => Number(e || 0).toLocaleString("ar-EG"),
     B0 = (e) => String(e || "").replace(/[^0-9]/g, ""),
     P0 = (e) => {
       let t = B0(e);
@@ -10061,6 +10164,10 @@ Error generating stack: ` +
       discount: normDiscount(e.discount),
       isBusy: e.isBusy,
       isPublished: e.isPublished !== !1,
+      theme: e.theme || "orange",
+      accent: e.accent || "",
+      ordersTotal: Number(e.ordersTotal || 0),
+      ordersMonth: Number(e.ordersMonth || 0),
     }),
     ff = "demo-session",
     Ho = (e) => {
@@ -10148,6 +10255,8 @@ Error generating stack: ` +
             banner: t.banner ?? l.banner,
             discount: t.discount ? normDiscount(t.discount) : l.discount,
             isBusy: t.isBusy ?? l.isBusy,
+            theme: t.theme ?? l.theme ?? "orange",
+            accent: t.accent ?? l.accent ?? "",
             isPublished: !0,
           }),
           wn(r),
@@ -10191,6 +10300,55 @@ Error generating stack: ` +
           items: [],
         }),
           wn(n));
+      },
+      async orderPlaced(e, t, n) {
+        let r = ut(), l = r.restaurants.find((i) => i.slug === e);
+        if (l) ((l.ordersTotal = Number(l.ordersTotal || 0) + 1), (l.ordersMonth = Number(l.ordersMonth || 0) + 1), wn(r));
+        return { ok: !0 };
+      },
+      async logout() { return { ok: !0 }; },
+      async ownerDashboard(e) {
+        let n = ut();
+        if (!(typeof e == "string" && e.indexOf(ff + "~owner") === 0)) throw new Error("unauthorized");
+        let rows = n.restaurants.map((r) => {
+          let sub = r.subscription || {};
+          return { slug: r.slug, name: r.name, orders_total: Number(r.ordersTotal || 0), orders_month: Number(r.ordersMonth || 0),
+            paid_until: sub.paid_until || null, monthly_fee: Number(sub.monthly_fee || 0),
+            status: !sub.paid_until ? "never" : sub.paid_until >= new Date().toISOString().slice(0, 10) ? "paid" : "due",
+            last_payment_on: sub.last_payment_on || null, last_payment_amount: sub.last_payment_amount ?? null };
+        });
+        return { restaurants: rows, totals: { restaurants: rows.length, overdue: rows.filter((r) => r.status === "due").length,
+          orders_month: rows.reduce((a, r) => a + r.orders_month, 0) } };
+      },
+      async ownerRecordPayment(e, slug, paidOn, months, amount, note) {
+        let n = ut(), r = n.restaurants.find((i) => i.slug === slug);
+        if (!(typeof e == "string" && e.indexOf(ff + "~owner") === 0) || !r) throw new Error("unauthorized");
+        let today = new Date().toISOString().slice(0, 10), sub = r.subscription || {},
+          base = sub.paid_until && sub.paid_until > today ? sub.paid_until : today,
+          d = new Date(base + "T00:00:00"); d.setMonth(d.getMonth() + Math.max(1, Number(months) || 1));
+        r.subscription = { paid_until: d.toISOString().slice(0, 10),
+          monthly_fee: amount ? Math.round((Number(amount) / Math.max(1, Number(months) || 1)) * 100) / 100 : Number(sub.monthly_fee || 0),
+          note: note || "", last_payment_on: paidOn || today, last_payment_amount: amount ?? null };
+        return (wn(n), { ok: !0, paid_until: r.subscription.paid_until });
+      },
+      async ownerClearPayment(e, slug) {
+        let n = ut(), r = n.restaurants.find((i) => i.slug === slug);
+        if (!(typeof e == "string" && e.indexOf(ff + "~owner") === 0) || !r) throw new Error("unauthorized");
+        return ((r.subscription = { paid_until: null, monthly_fee: Number((r.subscription || {}).monthly_fee || 0), note: "" }), wn(n), { ok: !0 });
+      },
+      async ownerSetPassword(e, slug, pw) {
+        let n = ut(), r = n.restaurants.find((i) => i.slug === slug);
+        if (!(typeof e == "string" && e.indexOf(ff + "~owner") === 0) || !r) throw new Error("unauthorized");
+        if (weakPassword(pw) && !(slug === "waffle-gold" && pw === "1234")) throw new Error("weak_password");
+        return ((r.password = pw), wn(n), { ok: !0 });
+      },
+      async ownerDeleteRestaurant(e, slug, confirm) {
+        let n = ut();
+        if (!(typeof e == "string" && e.indexOf(ff + "~owner") === 0)) throw new Error("unauthorized");
+        if (slug === "waffle-gold") throw new Error("protected_demo");
+        if (confirm !== slug) throw new Error("confirm_mismatch");
+        n.restaurants = n.restaurants.filter((i) => i.slug !== slug);
+        return (wn(n), { ok: !0 });
       },
       async resetDemo(e) {
         let t = ut(),
@@ -10244,6 +10402,10 @@ Error generating stack: ` +
           ),
           isBusy: !!i.is_busy,
           isPublished: i.is_published !== !1,
+          theme: i.theme || "orange",
+          accent: i.accent || "",
+          ...(i.orders_total !== null && i.orders_total !== void 0 ? { ordersTotal: Number(i.orders_total) || 0 } : {}),
+          ...(i.orders_month !== null && i.orders_month !== void 0 ? { ordersMonth: Number(i.orders_month) || 0 } : {}),
           itemCount: i.item_count === null || i.item_count === void 0 ? null : Number(i.item_count),
           updatedAt: i.updated_at || null,
         }),
@@ -10278,6 +10440,8 @@ Error generating stack: ` +
             restaurant: o.restaurant ? r(o.restaurant) : null,
             items: (o.items || []).map(l),
             restaurants: (o.restaurants || []).map(r),
+            ordersTotal: Number(o.orders_total || 0),
+            ordersMonth: Number(o.orders_month || 0),
             isSuper: !!o.is_super,
           };
         },
@@ -10309,7 +10473,7 @@ Error generating stack: ` +
           if (a.discount && a.discount.enabled && !(Number(a.discount.value) > 0))
             throw new Error("discount_value_required");
           let s = { restaurant_slug: o || null };
-          (a.name !== void 0 && (s.name = a.name),
+          (a.name !== void 0 && String(a.name).trim() && (s.name = String(a.name).trim()),
             a.tagline !== void 0 && (s.tagline = a.tagline),
             a.whatsapp !== void 0 && (s.whatsapp = a.whatsapp),
             a.currency !== void 0 && (s.currency = a.currency),
@@ -10322,7 +10486,9 @@ Error generating stack: ` +
               (s.discount_label = a.discount.label || ""),
               (s.discount_scope = a.discount.scope === "category" ? "category" : "all"),
               (s.discount_category = a.discount.scope === "category" ? a.discount.category || "" : "")),
-            a.isBusy !== void 0 && (s.is_busy = a.isBusy));
+            a.isBusy !== void 0 && (s.is_busy = a.isBusy),
+            a.theme !== void 0 && (s.theme = a.theme),
+            a.accent !== void 0 && (s.accent = a.accent || ""));
           let m = n(await t("menu_restaurant_save", { p_token: i, p_payload: s }));
           return r(m.restaurant);
         },
@@ -10334,6 +10500,42 @@ Error generating stack: ` +
         },
         async resetDemo(i) {
           return n(await t("menu_demo_reset", { p_token: i, p_payload: demoResetPayload() }));
+        },
+        async orderPlaced(i, a, o) {
+          try {
+            await fetch(`${e.url}/rest/v1/rpc/menu_order_placed`, {
+              method: "POST", keepalive: !0,
+              headers: { "Content-Type": "application/json", apikey: e.key, Authorization: `Bearer ${e.key}` },
+              body: JSON.stringify({ p_slug: i, p_items: a ?? null, p_total: o ?? null }),
+            });
+          } catch {}
+          return { ok: !0 };
+        },
+        async logout(i) {
+          try {
+            await fetch(`${e.url}/rest/v1/rpc/menu_logout`, {
+              method: "POST", keepalive: !0,
+              headers: { "Content-Type": "application/json", apikey: e.key, Authorization: `Bearer ${e.key}` },
+              body: JSON.stringify({ p_token: i }),
+            });
+          } catch {}
+          return { ok: !0 };
+        },
+        async ownerDashboard(i) {
+          let o = n(await t("menu_owner_dashboard", { p_token: i }));
+          return { restaurants: o.restaurants || [], totals: o.totals || {} };
+        },
+        async ownerRecordPayment(i, slug, paidOn, months, amount, note) {
+          return n(await t("menu_owner_record_payment", { p_token: i, p_slug: slug, p_paid_on: paidOn || null, p_months: months, p_amount: amount ?? null, p_note: note || null }));
+        },
+        async ownerClearPayment(i, slug) {
+          return n(await t("menu_owner_clear_payment", { p_token: i, p_slug: slug }));
+        },
+        async ownerSetPassword(i, slug, pw) {
+          return n(await t("menu_owner_set_password", { p_token: i, p_slug: slug, p_new: pw }));
+        },
+        async ownerDeleteRestaurant(i, slug, confirm) {
+          return n(await t("menu_owner_delete_restaurant", { p_token: i, p_slug: slug, p_confirm: confirm }));
         },
         async createRestaurant(i, a) {
           n(await t("menu_restaurant_create", { p_token: i, p_payload: a }));
@@ -10835,7 +11037,7 @@ Error generating stack: ` +
         })
       : null;
   }
-  function wf({ rest: e, items: t, cart: n, setCart: r, table: l, setTable: i, onBack: a }) {
+  function wf({ rest: e, items: t, cart: n, setCart: r, table: l, setTable: i, onBack: a, onOrderPlaced: op }) {
     let [o, s] = Ke.default.useState("dine"),
       [m, S] = Ke.default.useState(""),
       [b, w] = Ke.default.useState(""),
@@ -10885,6 +11087,7 @@ Error generating stack: ` +
             return;
           }
         }
+        try { op && op(e.slug, n.reduce((x, y2) => x + y2.qty, 0), disc.total); } catch {}
         let k = pf(e, n, d, t),
           C = Wo(e.whatsapp, k),
           L = !1;
@@ -11423,6 +11626,15 @@ Error generating stack: ` +
               children: (0, p.jsx)(J, { name: "store", size: 16 }),
             })
           : null,
+        sp
+          ? (0, p.jsx)("button", {
+              className: "iconbtn",
+              onClick: () => n("/admin/owner"),
+              "aria-label": "لوحة المطاعم",
+              title: "لوحة المطاعم",
+              children: (0, p.jsx)(J, { name: "receipt", size: 16 }),
+            })
+          : null,
         (0, p.jsx)("button", {
           className: "iconbtn",
           onClick: () => n("/"),
@@ -11502,6 +11714,13 @@ Error generating stack: ` +
                     n
                       ? (0, p.jsxs)("button", {
                           className: "btn ghost sm",
+                          onClick: () => i("/admin/owner"),
+                          children: [(0, p.jsx)(J, { name: "receipt", size: 14 }), " لوحة المطاعم"],
+                        })
+                      : null,
+                    n
+                      ? (0, p.jsxs)("button", {
+                          className: "btn ghost sm",
                           onClick: () => i("/admin/stores"),
                           children: [
                             (0, p.jsx)(J, { name: "store", size: 14 }),
@@ -11514,6 +11733,26 @@ Error generating stack: ` +
               ],
             }),
           ],
+        }),
+        (0, p.jsx)("div", {
+          style: { padding: "12px 14px 0" },
+          children: (0, p.jsxs)("div", {
+            className: "panel",
+            children: [
+              (0, p.jsxs)("div", {
+                style: { display: "flex", alignItems: "center", gap: 8, fontWeight: 900, fontSize: 15 },
+                children: [
+                  (0, p.jsx)(J, { name: "receipt", size: 17 }),
+                  "طلبات اتبعتت: " + arNum(e.ordersTotal) + " — " + arNum(e.ordersMonth) + " الشهر ده",
+                ],
+              }),
+              (0, p.jsx)("p", {
+                className: "hint",
+                style: { marginTop: 4 },
+                children: "عدد مرات الضغط على إرسال، مش مبيعات مؤكدة",
+              }),
+            ],
+          }),
         }),
         e.slug === "waffle-gold"
           ? (0, p.jsxs)("div", {
@@ -12180,6 +12419,9 @@ Error generating stack: ` +
       [discErr, setDiscErr] = H.default.useState(""),
       [qrDesign, setQrDesign] = H.default.useState(() => qrDesignLoad(e.slug)),
       [qrNote, setQrNote] = H.default.useState(""),
+      [themeSel, setThemeSel] = H.default.useState(e.theme || "orange"),
+      [accentVal, setAccentVal] = H.default.useState(e.accent || ""),
+      [themeErr, setThemeErr] = H.default.useState(""),
       Z = () => {
         if (Or()) {
           V(
@@ -12208,7 +12450,7 @@ Error generating stack: ` +
       re = async (Y) => {
         (Y.preventDefault(), c(!0));
         try {
-          await t({ name: o, tagline: m, whatsapp: b, currency: A, logo: F, banner: y });
+          await t({ ...(o && o.trim() ? { name: o.trim() } : {}), tagline: m, whatsapp: b, currency: A, logo: F, banner: y });
         } finally {
           c(!1);
         }
@@ -12250,6 +12492,12 @@ Error generating stack: ` +
     H.default.useEffect(() => {
       document.querySelectorAll("#qr-designs canvas[data-qr]").forEach((Y) => paintQr(Y, a, 720));
     }, [a, qrDesign, o, m, F]);
+    H.default.useEffect(() => {
+      s(e.name || ""); S(e.tagline || ""); w(e.whatsapp || ""); Q(e.currency || "");
+      U(e.logo || ""); u(e.banner); setThemeSel(e.theme || "orange"); setAccentVal(e.accent || "");
+      let d = normDiscount(e.discount);
+      setDisc0(d.scope === "category" && !discCats.includes(d.category) ? { ...d, scope: "all", category: "" } : d);
+    }, [e.slug]);
     return (0, p.jsxs)("div", {
       className: "screen",
       children: [
@@ -12665,6 +12913,112 @@ Error generating stack: ` +
               className: "panel",
               children: [
                 (0, p.jsxs)("h3", {
+                  children: [(0, p.jsx)(J, { name: "spark", size: 15 }), " لون المنيو"],
+                }),
+                (0, p.jsx)("p", {
+                  className: "hint",
+                  style: { marginBottom: 10 },
+                  children: "اللون ده بيظهر في منيو الزبون بس — لوحة التحكم زي ما هي.",
+                }),
+                (0, p.jsx)("div", {
+                  className: "theme-dots",
+                  children: MENU_THEMES.map((th) =>
+                    (0, p.jsxs)(
+                      "button",
+                      {
+                        type: "button",
+                        className: `theme-dot ${themeSel === th.id && !normHex(accentVal) ? "on" : ""}`,
+                        onClick: () => { setThemeSel(th.id); setAccentVal(""); setThemeErr(""); },
+                        "aria-pressed": themeSel === th.id && !normHex(accentVal),
+                        children: [
+                          (0, p.jsx)("span", {
+                            className: "dot",
+                            style: { background: th.accent, color: th.on },
+                            children: themeSel === th.id && !normHex(accentVal) ? "✓" : "",
+                          }),
+                          th.name,
+                        ],
+                      },
+                      th.id,
+                    ),
+                  ),
+                }),
+                (0, p.jsxs)("div", {
+                  style: { display: "flex", gap: 8, alignItems: "center", marginTop: 12 },
+                  children: [
+                    (0, p.jsx)("input", {
+                      className: "input",
+                      dir: "ltr",
+                      value: accentVal,
+                      onChange: (Y) => { setAccentVal(Y.target.value); setThemeErr(""); },
+                      placeholder: "لون مخصص #7c3aed",
+                      "aria-label": "لون مخصص",
+                      style: { flex: 1 },
+                    }),
+                    (0, p.jsx)("input", {
+                      type: "color",
+                      value: normHex(accentVal) || themePalette(themeSel, "").accent,
+                      onChange: (Y) => { setAccentVal(Y.target.value); setThemeErr(""); },
+                      "aria-label": "اختيار لون",
+                      style: { width: 46, height: 42, border: "1px solid var(--line)", borderRadius: 12, background: "#fff", padding: 4, flex: "none" },
+                    }),
+                  ],
+                }),
+                (() => {
+                  let pv = themePalette(themeSel, accentVal);
+                  return (0, p.jsx)("div", {
+                    className: "cust-theme",
+                    style: { ...themeStyle({ theme: themeSel, accent: accentVal }), marginTop: 12 },
+                    children: (0, p.jsxs)("div", {
+                      style: { border: "1px solid var(--line)", borderRadius: 16, overflow: "hidden" },
+                      children: [
+                        (0, p.jsxs)("div", {
+                          style: { background: `linear-gradient(160deg, ${pv.light}, ${pv.accent} 45%, ${pv.mid})`, color: pv.on, padding: "12px 14px", fontWeight: 900 },
+                          children: [o || e.name, (0, p.jsx)("div", { style: { fontSize: 11.5, fontWeight: 700, opacity: 0.88 }, children: "معاينة لون منيو الزبون" })],
+                        }),
+                        (0, p.jsxs)("div", {
+                          style: { padding: 12, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", background: "#fff" },
+                          children: [
+                            (0, p.jsx)("span", { className: "cat on", children: "الأقسام" }),
+                            (0, p.jsx)("span", { className: "badge hot", children: "🔥 الأكثر طلباً" }),
+                            (0, p.jsx)("button", { type: "button", className: "addbtn", children: "+ إضافة" }),
+                            (0, p.jsx)("button", { type: "button", className: "btn wa sm", children: "إرسال الطلب على واتساب" }),
+                          ],
+                        }),
+                      ],
+                    }),
+                  });
+                })(),
+                themeErr ? (0, p.jsx)("p", { className: "err", style: { marginTop: 8 }, children: themeErr }) : null,
+                (0, p.jsxs)("div", {
+                  style: { display: "flex", gap: 8, marginTop: 12 },
+                  children: [
+                    (0, p.jsx)("button", {
+                      className: "btn primary",
+                      type: "button",
+                      style: { flex: 1 },
+                      onClick: () => {
+                        let ac = String(accentVal || "").trim();
+                        if (ac && !normHex(ac)) { setThemeErr("اكتب اللون بصيغة #7c3aed أو سيبه فاضي واختار لون جاهز."); return; }
+                        setThemeErr("");
+                        t({ theme: themeSel, accent: normHex(ac) });
+                      },
+                      children: "حفظ اللون",
+                    }),
+                    (0, p.jsx)("button", {
+                      className: "btn ghost",
+                      type: "button",
+                      onClick: () => { setThemeSel("orange"); setAccentVal(""); setThemeErr(""); t({ theme: "orange", accent: "" }); },
+                      children: "رجّع الافتراضي",
+                    }),
+                  ],
+                }),
+              ],
+            }),
+            (0, p.jsxs)("div", {
+              className: "panel",
+              children: [
+                (0, p.jsxs)("h3", {
                   children: [
                     (0, p.jsx)(J, { name: "lock", size: 15 }),
                     " \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631",
@@ -12754,7 +13108,148 @@ Error generating stack: ` +
       ],
     });
   }
-  function Lf({ restaurants: e, current: t, onSwitch: n, onCreate: r, go: l, live: i, onLogout: ol }) {
+  function OwnerDash({ source: src, token: tok, go: goFn }) {
+    let [data, setData] = H.default.useState(null),
+      [err, setErr] = H.default.useState(""),
+      [msg, setMsg] = H.default.useState(null),
+      [openSlug, setOpenSlug] = H.default.useState(""),
+      [payDate, setPayDate] = H.default.useState(() => new Date().toISOString().slice(0, 10)),
+      [payMonths, setPayMonths] = H.default.useState("1"),
+      [payAmount, setPayAmount] = H.default.useState(""),
+      [payNote, setPayNote] = H.default.useState(""),
+      [clearSlug, setClearSlug] = H.default.useState(""),
+      [busy, setBusy] = H.default.useState(!1),
+      load = async () => {
+        try { setData(await src.ownerDashboard(tok)); setErr(""); }
+        catch { setErr("مش قادرين نجيب لوحة المطاعم. جرّب تاني."); }
+      };
+    H.default.useEffect(() => { load(); }, []);
+    let fmtDate = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }) : "",
+      rows = (data && data.restaurants) || [],
+      totals = (data && data.totals) || {};
+    return (0, p.jsxs)("div", {
+      className: "screen",
+      children: [
+        (0, p.jsxs)("div", {
+          className: "screenhead",
+          children: [
+            (0, p.jsx)("button", { className: "backbtn", onClick: () => goFn("/admin/stores"), "aria-label": "رجوع", children: (0, p.jsx)(J, { name: "back" }) }),
+            (0, p.jsx)("h2", { children: "لوحة المطاعم" }),
+          ],
+        }),
+        (0, p.jsxs)("div", {
+          className: "screenbody",
+          children: [
+            err ? (0, p.jsx)(Qt, { tone: "bad", children: err }) : null,
+            msg ? (0, p.jsx)(Qt, { tone: msg.tone, children: msg.text }) : null,
+            !data && !err ? (0, p.jsx)("p", { className: "hint", style: { textAlign: "center", padding: 20 }, children: "بيحمّل..." }) : null,
+            data ? (0, p.jsxs)("div", {
+              className: "owner-stats",
+              children: [
+                (0, p.jsxs)("div", { className: "owner-stat", children: [(0, p.jsx)("div", { className: "n", children: arNum(totals.restaurants) }), (0, p.jsx)("div", { className: "t", children: "مطعم" })] }),
+                (0, p.jsxs)("div", { className: "owner-stat", children: [(0, p.jsx)("div", { className: "n", style: { color: Number(totals.overdue) > 0 ? "#b91c1c" : "#047857" }, children: arNum(totals.overdue) }), (0, p.jsx)("div", { className: "t", children: "متأخر في الدفع" })] }),
+                (0, p.jsxs)("div", { className: "owner-stat", children: [(0, p.jsx)("div", { className: "n", children: arNum(totals.orders_month) }), (0, p.jsx)("div", { className: "t", children: "طلب الشهر ده" })] }),
+              ],
+            }) : null,
+            ...rows.map((r) =>
+              (0, p.jsxs)("div", {
+                className: "panel",
+                children: [
+                  (0, p.jsxs)("div", {
+                    style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 },
+                    children: [
+                      (0, p.jsxs)("div", { children: [
+                        (0, p.jsx)("div", { style: { fontWeight: 900, fontSize: 15 }, children: r.name }),
+                        (0, p.jsx)("div", { className: "hint", dir: "ltr", style: { textAlign: "right" }, children: r.slug }),
+                      ] }),
+                      (0, p.jsx)("span", {
+                        className: "badge",
+                        style: r.status === "paid" ? { background: "#ecfdf5", color: "#047857" } : r.status === "due" ? { background: "#fef2f2", color: "#b91c1c" } : { background: "#f1f5f9", color: "#475569" },
+                        children: r.status === "paid" ? "مدفوع" : r.status === "due" ? "متأخر" : "مش مسجل",
+                      }),
+                    ],
+                  }),
+                  (0, p.jsx)("p", { style: { fontSize: 13, fontWeight: 800, marginTop: 8 },
+                    children: "طلبات اتبعتت: " + arNum(r.orders_total) + " — " + arNum(r.orders_month) + " الشهر ده" }),
+                  (0, p.jsx)("p", { style: { fontSize: 12.5, fontWeight: 700, marginTop: 4, color: r.status === "due" ? "#b91c1c" : "#334155" },
+                    children: r.status === "paid" ? "مدفوع لحد " + fmtDate(r.paid_until)
+                      : r.status === "due" ? "متأخر من " + fmtDate(r.paid_until)
+                      : "الاشتراك مش مسجل لسه" }),
+                  Number(r.monthly_fee) > 0 ? (0, p.jsx)("p", { className: "hint", style: { marginTop: 2 }, children: "الاشتراك الشهري: " + _e(r.monthly_fee, "ج.م") }) : null,
+                  r.last_payment_on ? (0, p.jsx)("p", { className: "hint", style: { marginTop: 2 },
+                    children: "آخر دفعة: " + fmtDate(r.last_payment_on) + (r.last_payment_amount != null ? " — " + _e(r.last_payment_amount, "ج.م") : "") }) : null,
+                  openSlug === r.slug
+                    ? (0, p.jsxs)("div", {
+                        style: { display: "flex", flexDirection: "column", gap: 8, marginTop: 12, borderTop: "1px dashed var(--line)", paddingTop: 12 },
+                        children: [
+                          (0, p.jsx)(ye, { label: "تاريخ الدفع", children: (0, p.jsx)("input", { className: "input", type: "date", value: payDate, onChange: (ev) => setPayDate(ev.target.value) }) }),
+                          (0, p.jsxs)("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }, children: [
+                            (0, p.jsx)(ye, { label: "عدد الشهور", children: (0, p.jsx)("input", { className: "input", inputMode: "numeric", dir: "ltr", value: payMonths, onChange: (ev) => setPayMonths(ev.target.value.replace(/[^0-9]/g, "").slice(0, 2)) }) }),
+                            (0, p.jsx)(ye, { label: "المبلغ", children: (0, p.jsx)("input", { className: "input", inputMode: "decimal", dir: "ltr", value: payAmount, onChange: (ev) => setPayAmount(ev.target.value.replace(/[^0-9.]/g, "").slice(0, 9)), placeholder: "150" }) }),
+                          ] }),
+                          (0, p.jsx)(ye, { label: "ملاحظة (اختياري)", children: (0, p.jsx)("input", { className: "input", value: payNote, onChange: (ev) => setPayNote(ev.target.value.slice(0, 120)) }) }),
+                          (0, p.jsxs)("div", { style: { display: "flex", gap: 8 }, children: [
+                            (0, p.jsx)("button", {
+                              className: "btn primary sm", type: "button", disabled: busy, style: { flex: 1 },
+                              onClick: async () => {
+                                setBusy(!0);
+                                try {
+                                  await src.ownerRecordPayment(tok, r.slug, payDate || null, Math.max(1, Number(payMonths) || 1), payAmount === "" ? null : Number(payAmount), payNote.trim());
+                                  setMsg({ tone: "ok", text: "اتسجلت الدفعة لـ«" + r.name + "» ✓" });
+                                  setOpenSlug(""); setPayAmount(""); setPayNote(""); setPayMonths("1");
+                                  await load();
+                                } catch { setMsg({ tone: "bad", text: "مش قادرين نسجل الدفعة. جرّب تاني." }); }
+                                finally { setBusy(!1); }
+                              },
+                              children: busy ? "بيسجل..." : "تأكيد الدفعة",
+                            }),
+                            (0, p.jsx)("button", { className: "btn ghost sm", type: "button", onClick: () => setOpenSlug(""), children: "إلغاء" }),
+                          ] }),
+                        ],
+                      })
+                    : (0, p.jsxs)("div", { style: { display: "flex", gap: 8, marginTop: 12 }, children: [
+                        (0, p.jsx)("button", {
+                          className: "btn primary sm", type: "button", style: { flex: 1 },
+                          onClick: () => { setOpenSlug(r.slug); setClearSlug(""); setPayDate(new Date().toISOString().slice(0, 10)); setPayAmount(Number(r.monthly_fee) > 0 ? String(Number(r.monthly_fee)) : ""); },
+                          children: "سجّل دفعة",
+                        }),
+                        (0, p.jsx)("button", {
+                          className: "btn ghost sm", type: "button",
+                          onClick: () => setClearSlug(clearSlug === r.slug ? "" : r.slug),
+                          children: "مسح السداد",
+                        }),
+                      ] }),
+                  clearSlug === r.slug
+                    ? (0, p.jsxs)("div", { style: { marginTop: 10 }, children: [
+                        (0, p.jsx)("p", { className: "hint", style: { marginBottom: 8, fontWeight: 700, color: "#b91c1c" },
+                          children: "هيمسح تاريخ السداد ودفعات «" + r.name + "» كلها. متأكد؟" }),
+                        (0, p.jsxs)("div", { style: { display: "flex", gap: 8 }, children: [
+                          (0, p.jsx)("button", {
+                            className: "btn danger sm", type: "button", disabled: busy,
+                            onClick: async () => {
+                              setBusy(!0);
+                              try {
+                                await src.ownerClearPayment(tok, r.slug);
+                                setMsg({ tone: "ok", text: "اتمسح سداد «" + r.name + "»." });
+                                setClearSlug(""); await load();
+                              } catch { setMsg({ tone: "bad", text: "مش قادرين نمسح السداد. جرّب تاني." }); }
+                              finally { setBusy(!1); }
+                            },
+                            children: "أيوه، امسح السداد",
+                          }),
+                          (0, p.jsx)("button", { className: "btn ghost sm", type: "button", onClick: () => setClearSlug(""), children: "إلغاء" }),
+                        ] }),
+                      ] })
+                    : null,
+                ],
+              }, r.slug),
+            ),
+          ],
+        }),
+      ],
+    });
+  }
+  function Lf({ restaurants: e, current: t, onSwitch: n, onCreate: r, go: l, live: i, onLogout: ol, onSetPassword: osp, onDeleteRestaurant: odr }) {
     let [a, o] = H.default.useState(""),
       [s, m] = H.default.useState(""),
       [S, b] = H.default.useState(""),
@@ -12762,6 +13257,11 @@ Error generating stack: ` +
       [Q, F] = H.default.useState(""),
       [U, y] = H.default.useState(null),
       [u, f] = H.default.useState(!1),
+      [mgmtSlug, setMgmtSlug] = H.default.useState(""),
+      [mgmtPw, setMgmtPw] = H.default.useState(""),
+      [mgmtMsg, setMgmtMsg] = H.default.useState(null),
+      [delCode, setDelCode] = H.default.useState(""),
+      [mgmtBusy, setMgmtBusy] = H.default.useState(!1),
       c = async (v) => {
         (v.preventDefault(), y(null));
         let h = a.trim().toLowerCase();
@@ -12890,6 +13390,84 @@ Error generating stack: ` +
                 ),
               ],
             }),
+            (0, p.jsx)("button", {
+              className: "btn dark block",
+              type: "button",
+              onClick: () => l("/admin/owner"),
+              children: "لوحة المطاعم — الطلبات والاشتراكات",
+            }),
+            (() => {
+              let sel = mgmtSlug && e.some((v) => v.slug === mgmtSlug) ? mgmtSlug : (e[0] && e[0].slug) || "",
+                selRest = e.find((v) => v.slug === sel);
+              return (0, p.jsxs)("div", {
+                className: "panel",
+                children: [
+                  (0, p.jsxs)("h3", { children: [(0, p.jsx)(J, { name: "lock", size: 15 }), " إدارة مطعم"] }),
+                  (0, p.jsx)(ye, {
+                    label: "اختار المطعم",
+                    children: (0, p.jsx)("select", {
+                      className: "input", value: sel,
+                      onChange: (ev) => { setMgmtSlug(ev.target.value); setDelCode(""); setMgmtMsg(null); },
+                      children: e.map((v) => (0, p.jsx)("option", { value: v.slug, children: v.name + " (" + v.slug + ")" }, v.slug)),
+                    }),
+                  }),
+                  (0, p.jsxs)("div", { style: { display: "flex", gap: 8, marginTop: 10 }, children: [
+                    (0, p.jsx)("input", {
+                      className: "input", type: "text", value: mgmtPw, style: { flex: 1 },
+                      onChange: (ev) => setMgmtPw(ev.target.value),
+                      placeholder: "كلمة مرور جديدة لصاحب المطعم", "aria-label": "كلمة مرور جديدة",
+                    }),
+                    (0, p.jsx)("button", {
+                      className: "btn dark sm", type: "button", disabled: mgmtBusy || !sel || !mgmtPw,
+                      onClick: async () => {
+                        if (weakPassword(mgmtPw) && !(sel === "waffle-gold" && mgmtPw === "1234")) {
+                          setMgmtMsg({ tone: "bad", text: "كلمة المرور ضعيفة — لازم 6 حروف على الأقل، ومش 1234 ولا أرقام متكررة." });
+                          return;
+                        }
+                        setMgmtBusy(!0);
+                        try {
+                          await osp(sel, mgmtPw);
+                          setMgmtPw("");
+                          setMgmtMsg({ tone: "ok", text: "اتغيرت كلمة مرور «" + (selRest ? selRest.name : sel) + "» ✓ ابعتها لصاحب المطعم." });
+                        } catch (ex) {
+                          setMgmtMsg({ tone: "bad", text: ex && ex.message === "weak_password" ? "كلمة المرور ضعيفة — اختار واحدة أقوى." : "مش قادرين نغيّر كلمة المرور. جرّب تاني." });
+                        } finally { setMgmtBusy(!1); }
+                      },
+                      children: "تعيين كلمة المرور",
+                    }),
+                  ] }),
+                  sel === "waffle-gold"
+                    ? (0, p.jsx)("p", { className: "hint", style: { marginTop: 12 }, children: "النسخة التجريبية (waffle-gold) ما بتتمسحش عشان اللينك الأساسي بيفتح عليها." })
+                    : (0, p.jsxs)("div", { style: { marginTop: 14, borderTop: "1px dashed var(--line)", paddingTop: 12 }, children: [
+                        (0, p.jsx)("p", { style: { fontSize: 12.5, fontWeight: 800, color: "#b91c1c", marginBottom: 6 }, children: "حذف المطعم نهائياً" }),
+                        (0, p.jsx)("p", { className: "hint", style: { marginBottom: 8 },
+                          children: "هيتمسح المطعم وأصنافه وطلباته واشتراكه. عشان تأكد، اكتب كود المطعم: " + sel }),
+                        (0, p.jsxs)("div", { style: { display: "flex", gap: 8 }, children: [
+                          (0, p.jsx)("input", {
+                            className: "input", dir: "ltr", value: delCode, style: { flex: 1 },
+                            onChange: (ev) => setDelCode(ev.target.value),
+                            placeholder: sel, "aria-label": "اكتب كود المطعم للتأكيد",
+                          }),
+                          (0, p.jsx)("button", {
+                            className: "btn danger sm", type: "button", disabled: mgmtBusy || delCode.trim() !== sel,
+                            onClick: async () => {
+                              setMgmtBusy(!0);
+                              try {
+                                await odr(sel, delCode.trim());
+                                setDelCode(""); setMgmtSlug("");
+                                setMgmtMsg({ tone: "ok", text: "اتمسح المطعم نهائياً." });
+                              } catch (ex) {
+                                setMgmtMsg({ tone: "bad", text: ex && ex.message === "confirm_mismatch" ? "الكود اللي كتبته مش مطابق — الحذف ما تمش." : ex && ex.message === "protected_demo" ? "النسخة التجريبية ما بتتمسحش." : "مش قادرين نمسح المطعم. جرّب تاني." });
+                              } finally { setMgmtBusy(!1); }
+                            },
+                            children: "حذف المطعم",
+                          }),
+                        ] }),
+                      ] }),
+                  mgmtMsg ? (0, p.jsx)("div", { style: { marginTop: 10 }, children: (0, p.jsx)(Qt, { tone: mgmtMsg.tone, children: mgmtMsg.text }) }) : null,
+                ],
+              });
+            })(),
             (0, p.jsxs)("form", {
               className: "panel",
               onSubmit: c,
@@ -13005,6 +13583,8 @@ create table if not exists public.menu_restaurants (
   discount_label   text not null default '',
   discount_scope   text not null default 'all',
   discount_category text not null default '',
+  theme         text not null default 'orange',
+  accent        text not null default '',
   is_busy       boolean not null default false,
   is_published  boolean not null default true,
   sort_order    integer not null default 100,
@@ -13019,6 +13599,8 @@ alter table public.menu_restaurants add column if not exists discount_value   nu
 alter table public.menu_restaurants add column if not exists discount_label   text not null default '';
 alter table public.menu_restaurants add column if not exists discount_scope   text not null default 'all';
 alter table public.menu_restaurants add column if not exists discount_category text not null default '';
+alter table public.menu_restaurants add column if not exists theme text not null default 'orange';
+alter table public.menu_restaurants add column if not exists accent text not null default '';
 alter table public.menu_restaurants add column if not exists logo_b64_backup text;
 alter table public.menu_items add column if not exists image_b64_backup text;
 
@@ -13072,6 +13654,39 @@ create table if not exists public.menu_owner (
   password_hash text not null
 );
 
+-- عدّاد الطلبات: صف لكل ضغطة «إرسال الطلب على واتساب»
+create table if not exists public.menu_orders (
+  id            bigserial primary key,
+  restaurant_id uuid not null references public.menu_restaurants(id) on delete cascade,
+  created_at    timestamptz not null default now(),
+  items_count   integer,
+  total         numeric(10,2)
+);
+create index if not exists menu_orders_restaurant_created_idx
+  on public.menu_orders (restaurant_id, created_at);
+
+-- اشتراكات المطاعم (للمالك بس)
+create table if not exists public.menu_subscriptions (
+  restaurant_id uuid primary key references public.menu_restaurants(id) on delete cascade,
+  monthly_fee   numeric(10,2) not null default 0,
+  paid_until    date,
+  note          text,
+  updated_at    timestamptz not null default now()
+);
+
+-- دفعات الاشتراك (للمالك بس)
+create table if not exists public.menu_payments (
+  id            bigserial primary key,
+  restaurant_id uuid not null references public.menu_restaurants(id) on delete cascade,
+  paid_on       date not null,
+  months        integer not null default 1,
+  amount        numeric(10,2),
+  note          text,
+  created_at    timestamptz not null default now()
+);
+create index if not exists menu_payments_restaurant_idx
+  on public.menu_payments (restaurant_id, paid_on desc, id desc);
+
 -- ----------------------------------------------------------------------------
 -- 2) \u062A\u0623\u0645\u064A\u0646 \u0627\u0644\u062C\u062F\u0627\u0648\u0644 (Row Level Security)
 --    anon = \u0623\u064A \u0632\u0627\u0626\u0631 \u0639\u0646\u062F\u0647 \u0627\u0644\u0640 anon key. \u0645\u0641\u064A\u0634 \u0623\u064A \u0635\u0644\u0627\u062D\u064A\u0629 \u0643\u062A\u0627\u0628\u0629 \u0644\u0623\u064A \u062C\u062F\u0648\u0644.
@@ -13083,6 +13698,9 @@ alter table public.menu_items            enable row level security;
 alter table public.menu_sessions         enable row level security;
 alter table public.menu_login_attempts   enable row level security;
 alter table public.menu_owner            enable row level security;
+alter table public.menu_orders           enable row level security;
+alter table public.menu_subscriptions    enable row level security;
+alter table public.menu_payments         enable row level security;
 
 -- \u0627\u0644\u0632\u0627\u0626\u0631 \u064A\u0642\u0631\u0623 \u0627\u0644\u0645\u0637\u0627\u0639\u0645 \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0629 \u0641\u0642\u0637
 drop policy if exists menu_restaurants_public_read on public.menu_restaurants;
@@ -13099,6 +13717,9 @@ revoke all on public.menu_secrets        from anon, authenticated;
 revoke all on public.menu_sessions       from anon, authenticated;
 revoke all on public.menu_login_attempts from anon, authenticated;
 revoke all on public.menu_owner          from anon, authenticated;
+revoke all on public.menu_orders         from anon, authenticated;
+revoke all on public.menu_subscriptions  from anon, authenticated;
+revoke all on public.menu_payments       from anon, authenticated;
 revoke insert, update, delete on public.menu_restaurants from anon, authenticated;
 revoke insert, update, delete on public.menu_items       from anon, authenticated;
 
@@ -13107,7 +13728,7 @@ revoke select on public.menu_restaurants from anon, authenticated;
 revoke select on public.menu_items from anon, authenticated;
 grant select (id, slug, name, tagline, whatsapp, currency, logo_url, banner,
   discount_enabled, discount_type, discount_value, discount_label,
-  discount_scope, discount_category, is_busy, is_published, sort_order,
+  discount_scope, discount_category, theme, accent, is_busy, is_published, sort_order,
   created_at, updated_at) on public.menu_restaurants to anon, authenticated;
 grant select (id, restaurant_id, name, category, description, price,
   price_small, price_large, image_url, is_best_seller, is_available,
@@ -13144,6 +13765,9 @@ language sql immutable as $$
       or position(lower(coalesce(p_password, '')) in 'zyxwvutsrqponmlkjihgfedcba') > 0;
 $$;
 
+alter table public.menu_sessions alter column expires_at set default now() + interval '12 hours';
+
+-- كل دالة بتقبل توكن بتعدي من هنا: التوكن المنتهي أو الملغي مرفوض في كل حتة
 create or replace function public.menu_session_of(p_token uuid)
 returns public.menu_sessions
 language sql security definer set search_path = public, extensions, pg_temp as $$
@@ -13151,6 +13775,15 @@ language sql security definer set search_path = public, extensions, pg_temp as $
   where token = p_token and expires_at > now()
   limit 1;
 $$;
+
+-- خروج: إلغاء الجلسة من السيرفر نفسه (التوكن القديم ما يشتغلش بعدها)
+create or replace function public.menu_logout(p_token uuid)
+returns jsonb
+language plpgsql security definer set search_path = public, extensions, pg_temp as $$
+begin
+  delete from public.menu_sessions where token = p_token;
+  return jsonb_build_object('ok', true);
+end $$;
 
 -- \u062F\u062E\u0648\u0644 \u0635\u0627\u062D\u0628 \u0627\u0644\u0645\u0637\u0639\u0645: \u0631\u0642\u0645 \u0627\u0644\u0645\u0637\u0639\u0645 (slug) + \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631
 create or replace function public.menu_login(p_slug text, p_password text)
@@ -13182,7 +13815,7 @@ begin
     if p_password = 'OWNER-CHANGE-ME-2026' then
       return jsonb_build_object('ok', false, 'error', 'default_password');
     end if;
-    insert into public.menu_sessions (restaurant_id, is_super) values (null, true)
+    insert into public.menu_sessions (restaurant_id, is_super, expires_at) values (null, true, now() + interval '12 hours')
       returning token into v_token;
     return jsonb_build_object('ok', true, 'token', v_token, 'is_super', true);
   end if;
@@ -13199,7 +13832,7 @@ begin
     return jsonb_build_object('ok', false, 'error', 'bad_credentials');
   end if;
 
-  insert into public.menu_sessions (restaurant_id, is_super) values (v_rest.id, false)
+  insert into public.menu_sessions (restaurant_id, is_super, expires_at) values (v_rest.id, false, now() + interval '12 hours')
     returning token into v_token;
 
   return jsonb_build_object('ok', true, 'token', v_token, 'is_super', false,
@@ -13223,9 +13856,12 @@ begin
 
   if v_sess.is_super then
     select coalesce(jsonb_agg(jsonb_build_object(
-             'slug', r.slug, 'name', r.name,
+             'slug', r.slug, 'name', r.name, 'theme', r.theme, 'accent', r.accent,
              'is_busy', r.is_busy, 'updated_at', r.updated_at,
-             'item_count', (select count(*) from public.menu_items i where i.restaurant_id = r.id)
+             'item_count', (select count(*) from public.menu_items i where i.restaurant_id = r.id),
+             'orders_total', (select count(*) from public.menu_orders o where o.restaurant_id = r.id),
+             'orders_month', (select count(*) from public.menu_orders o where o.restaurant_id = r.id
+                               and (o.created_at at time zone 'Africa/Cairo') >= date_trunc('month', now() at time zone 'Africa/Cairo'))
            ) order by r.sort_order, r.name), '[]'::jsonb)
       into v_list
       from public.menu_restaurants r;
@@ -13246,7 +13882,13 @@ begin
     from public.menu_items i where i.restaurant_id = v_rest.id;
 
   return jsonb_build_object('ok', true, 'is_super', v_sess.is_super,
-                            'restaurant', to_jsonb(v_rest) - 'id' - 'logo_b64_backup',
+                            'restaurant', (to_jsonb(v_rest) - 'id' - 'logo_b64_backup') || jsonb_build_object(
+                              'orders_total', (select count(*) from public.menu_orders o where o.restaurant_id = v_rest.id),
+                              'orders_month', (select count(*) from public.menu_orders o where o.restaurant_id = v_rest.id
+                                                and (o.created_at at time zone 'Africa/Cairo') >= date_trunc('month', now() at time zone 'Africa/Cairo'))),
+                            'orders_total', (select count(*) from public.menu_orders o where o.restaurant_id = v_rest.id),
+                            'orders_month', (select count(*) from public.menu_orders o where o.restaurant_id = v_rest.id
+                                              and (o.created_at at time zone 'Africa/Cairo') >= date_trunc('month', now() at time zone 'Africa/Cairo')),
                             'items', v_items,
                             'restaurants', coalesce(v_list, '[]'::jsonb));
 end $$;
@@ -13411,6 +14053,12 @@ begin
                                                    and mi.category = left(btrim(coalesce(p_payload->>'discount_category', '')), 40))
                                    then left(btrim(coalesce(p_payload->>'discount_category', '')), 40) else '' end
                              else discount_category end,
+    theme     = case when p_payload->>'theme' in ('orange','red','gold','green','blue')
+                     then p_payload->>'theme' else theme end,
+    accent    = case when p_payload ? 'accent' then
+                       case when lower(btrim(coalesce(p_payload->>'accent', ''))) ~ '^#[0-9a-f]{6}$'
+                            then lower(btrim(p_payload->>'accent')) else '' end
+                     else accent end,
     is_busy   = coalesce((p_payload->>'is_busy')::boolean, is_busy),
     is_published = true,
     updated_at = now()
@@ -13607,6 +14255,7 @@ begin
     logo_url = nullif(btrim(coalesce(p_payload->>'logo', '')), ''),
     banner = case when p_payload ? 'banner' then p_payload->'banner' else banner end,
     discount_enabled = false, discount_type = 'percent', discount_value = 0, discount_label = '', discount_scope = 'all', discount_category = '',
+    theme = 'orange', accent = '',
     is_busy = false, is_published = true, sort_order = 1, updated_at = now()
   where id = v_rest.id;
 
@@ -13676,6 +14325,7 @@ begin
       'slug', v_rest.slug, 'name', v_rest.name, 'tagline', v_rest.tagline,
       'whatsapp', v_rest.whatsapp, 'currency', v_rest.currency,
       'logo', v_rest.logo_url, 'banner', v_rest.banner, 'is_busy', v_rest.is_busy,
+      'theme', v_rest.theme, 'accent', v_rest.accent,
       'discount', jsonb_build_object(
         'enabled', v_rest.discount_enabled, 'type', v_rest.discount_type,
         'value', v_rest.discount_value, 'label', v_rest.discount_label,
@@ -13695,10 +14345,137 @@ create or replace function public.menu_list_public()
 returns jsonb
 language sql security definer set search_path = public, extensions, pg_temp as $$
   select coalesce(jsonb_agg(jsonb_build_object('slug', slug, 'name', name,
-           'tagline', tagline, 'logo', logo_url, 'is_busy', is_busy)
+           'tagline', tagline, 'logo', logo_url, 'is_busy', is_busy,
+           'theme', theme, 'accent', accent)
          order by sort_order, name), '[]'::jsonb)
   from public.menu_restaurants;
 $$;
+
+-- عدّاد الطلبات: بتتنادى عند ضغطة «إرسال الطلب على واتساب» بس
+create or replace function public.menu_order_placed(p_slug text, p_items integer default null, p_total numeric default null)
+returns jsonb
+language plpgsql security definer set search_path = public, extensions, pg_temp as $$
+declare v_id uuid; v_recent integer;
+begin
+  select id into v_id from public.menu_restaurants where slug = lower(btrim(coalesce(p_slug, '')));
+  if v_id is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
+  select count(*) into v_recent from public.menu_orders
+   where restaurant_id = v_id and created_at > now() - interval '1 hour';
+  if v_recent > 120 then return jsonb_build_object('ok', true); end if;
+  insert into public.menu_orders (restaurant_id, items_count, total)
+  values (v_id,
+          case when p_items is null then null else least(greatest(p_items, 0), 1000) end,
+          case when p_total is null then null else least(greatest(p_total, 0), 1000000) end);
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- لوحة المطاعم للمالك بس: طلبات + اشتراكات
+create or replace function public.menu_owner_dashboard(p_token uuid)
+returns jsonb
+language plpgsql security definer set search_path = public, extensions, pg_temp as $$
+declare v_sess public.menu_sessions; v_rows jsonb; v_today date := (now() at time zone 'Africa/Cairo')::date;
+begin
+  v_sess := public.menu_session_of(p_token);
+  if v_sess.token is null or not v_sess.is_super then
+    return jsonb_build_object('ok', false, 'error', 'unauthorized');
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'slug', r.slug, 'name', r.name,
+           'orders_total', (select count(*) from public.menu_orders o where o.restaurant_id = r.id),
+           'orders_month', (select count(*) from public.menu_orders o where o.restaurant_id = r.id
+                             and (o.created_at at time zone 'Africa/Cairo') >= date_trunc('month', now() at time zone 'Africa/Cairo')),
+           'paid_until', sub.paid_until,
+           'monthly_fee', coalesce(sub.monthly_fee, 0),
+           'status', case when sub.paid_until is null then 'never'
+                          when sub.paid_until >= v_today then 'paid' else 'due' end,
+           'last_payment_on', (select max(p.paid_on) from public.menu_payments p where p.restaurant_id = r.id),
+           'last_payment_amount', (select p.amount from public.menu_payments p where p.restaurant_id = r.id
+                                    order by p.paid_on desc, p.id desc limit 1)
+         ) order by r.sort_order, r.name), '[]'::jsonb)
+    into v_rows
+    from public.menu_restaurants r
+    left join public.menu_subscriptions sub on sub.restaurant_id = r.id;
+  return jsonb_build_object('ok', true, 'restaurants', v_rows,
+    'totals', jsonb_build_object(
+      'restaurants', (select count(*) from public.menu_restaurants),
+      'overdue', (select count(*) from public.menu_subscriptions where paid_until is not null and paid_until < v_today),
+      'orders_month', (select count(*) from public.menu_orders o
+                        where (o.created_at at time zone 'Africa/Cairo') >= date_trunc('month', now() at time zone 'Africa/Cairo'))));
+end $$;
+
+-- تسجيل دفعة اشتراك (للمالك بس)
+create or replace function public.menu_owner_record_payment(p_token uuid, p_slug text, p_paid_on date, p_months integer, p_amount numeric, p_note text)
+returns jsonb
+language plpgsql security definer set search_path = public, extensions, pg_temp as $$
+declare
+  v_sess public.menu_sessions; v_id uuid; v_today date := (now() at time zone 'Africa/Cairo')::date;
+  v_months integer := least(greatest(coalesce(p_months, 1), 1), 36);
+  v_paid_on date := coalesce(p_paid_on, v_today);
+  v_current date; v_base date; v_until date;
+begin
+  v_sess := public.menu_session_of(p_token);
+  if v_sess.token is null or not v_sess.is_super then
+    return jsonb_build_object('ok', false, 'error', 'unauthorized');
+  end if;
+  select id into v_id from public.menu_restaurants where slug = lower(btrim(coalesce(p_slug, '')));
+  if v_id is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
+  select paid_until into v_current from public.menu_subscriptions where restaurant_id = v_id;
+  v_base := greatest(v_today, coalesce(v_current, v_today));
+  v_until := (v_base + (v_months || ' months')::interval)::date;
+  insert into public.menu_subscriptions (restaurant_id, monthly_fee, paid_until, note, updated_at)
+  values (v_id,
+          case when p_amount is not null and p_amount > 0 then round(p_amount / v_months, 2) else 0 end,
+          v_until, nullif(btrim(coalesce(p_note, '')), ''), now())
+  on conflict (restaurant_id) do update set
+    monthly_fee = case when p_amount is not null and p_amount > 0
+                       then round(p_amount / v_months, 2) else public.menu_subscriptions.monthly_fee end,
+    paid_until = excluded.paid_until,
+    note = coalesce(excluded.note, public.menu_subscriptions.note),
+    updated_at = now();
+  insert into public.menu_payments (restaurant_id, paid_on, months, amount, note)
+  values (v_id, v_paid_on, v_months, p_amount, nullif(btrim(coalesce(p_note, '')), ''));
+  return jsonb_build_object('ok', true, 'paid_until', v_until);
+end $$;
+
+-- مسح سداد مطعم (للمالك بس)
+create or replace function public.menu_owner_clear_payment(p_token uuid, p_slug text)
+returns jsonb
+language plpgsql security definer set search_path = public, extensions, pg_temp as $$
+declare v_sess public.menu_sessions; v_id uuid;
+begin
+  v_sess := public.menu_session_of(p_token);
+  if v_sess.token is null or not v_sess.is_super then
+    return jsonb_build_object('ok', false, 'error', 'unauthorized');
+  end if;
+  select id into v_id from public.menu_restaurants where slug = lower(btrim(coalesce(p_slug, '')));
+  if v_id is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
+  delete from public.menu_payments where restaurant_id = v_id;
+  update public.menu_subscriptions set paid_until = null, updated_at = now() where restaurant_id = v_id;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- حذف مطعم نهائياً (للمالك بس، ولازم يكتب كود المطعم للتأكيد)
+-- النسخة التجريبية waffle-gold محمية من الحذف عشان اللينك الأساسي بيفتح عليها
+create or replace function public.menu_owner_delete_restaurant(p_token uuid, p_slug text, p_confirm text)
+returns jsonb
+language plpgsql security definer set search_path = public, extensions, pg_temp as $$
+declare v_sess public.menu_sessions; v_slug text := lower(btrim(coalesce(p_slug, ''))); v_id uuid;
+begin
+  v_sess := public.menu_session_of(p_token);
+  if v_sess.token is null or not v_sess.is_super then
+    return jsonb_build_object('ok', false, 'error', 'unauthorized');
+  end if;
+  if v_slug = 'waffle-gold' then
+    return jsonb_build_object('ok', false, 'error', 'protected_demo');
+  end if;
+  if btrim(coalesce(p_confirm, '')) <> v_slug then
+    return jsonb_build_object('ok', false, 'error', 'confirm_mismatch');
+  end if;
+  select id into v_id from public.menu_restaurants where slug = v_slug;
+  if v_id is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
+  delete from public.menu_restaurants where id = v_id;
+  return jsonb_build_object('ok', true, 'slug', v_slug);
+end $$;
 
 -- \u0627\u062E\u062A\u0628\u0627\u0631 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0645\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642
 create or replace function public.menu_health()
@@ -13729,6 +14506,12 @@ grant execute on function public.menu_demo_reset(uuid, jsonb) to anon, authentic
 grant execute on function public.menu_public(text) to anon, authenticated;
 grant execute on function public.menu_list_public() to anon, authenticated;
 grant execute on function public.menu_health() to anon, authenticated;
+grant execute on function public.menu_logout(uuid) to anon, authenticated;
+grant execute on function public.menu_order_placed(text, integer, numeric) to anon, authenticated;
+grant execute on function public.menu_owner_dashboard(uuid) to anon, authenticated;
+grant execute on function public.menu_owner_record_payment(uuid, text, date, integer, numeric, text) to anon, authenticated;
+grant execute on function public.menu_owner_clear_payment(uuid, text) to anon, authenticated;
+grant execute on function public.menu_owner_delete_restaurant(uuid, text, text) to anon, authenticated;
 
 -- ----------------------------------------------------------------------------
 -- 5) \u0643\u0644\u0645\u0629 \u0645\u0631\u0648\u0631 \u0627\u0644\u0645\u0627\u0644\u0643 (\u0625\u0646\u062A)
@@ -14277,7 +15060,9 @@ where not exists (select 1 from public.menu_owner where id = 1);
         (y(j), Se.set("menu.session.v1", JSON.stringify(j)), v(null), f(j.slug), De("/admin/menu"));
       },
       ge = () => {
+        let tok = U && U.token;
         (y(null), v(null), f(null), Se.remove("menu.session.v1"), De("/"));
+        if (tok) { try { r.logout(tok); } catch {} }
       },
       [G, Y, de] = e,
       Ue = G === "admin",
@@ -14377,6 +15162,13 @@ where not exists (select 1 from public.menu_owner where id = 1);
         let K = await r.adminLoad(U.token, u || void 0);
         v(K);
       },
+      OSP = async (slug, pw) => { if (U) await r.ownerSetPassword(U.token, slug, pw); },
+      ODR = async (slug, confirm) => {
+        if (!U) return;
+        await r.ownerDeleteRestaurant(U.token, slug, confirm);
+        let K = await r.adminLoad(U.token, void 0);
+        (v({ isSuper: !0, restaurants: K.restaurants || [], restaurant: null, items: [] }), f(null));
+      },
       le = G
         ? G === "m"
           ? s && !l
@@ -14384,16 +15176,22 @@ where not exists (select 1 from public.menu_owner where id = 1);
             : l
               ? (0, O.jsxs)(O.Fragment, {
                   children: [
-                    (0, O.jsx)(es, {
-                      rest: l.restaurant,
-                      items: l.items,
-                      cart: w.lines,
-                      setCart: I,
-                      table: Q,
-                      setTable: V,
-                      onOpenCart: () => De("/cart"),
+                    (0, O.jsxs)("div", {
+                      className: "cust-theme",
+                      style: themeStyle(l.restaurant),
+                      children: [
+                        (0, O.jsx)(es, {
+                          rest: l.restaurant,
+                          items: l.items,
+                          cart: w.lines,
+                          setCart: I,
+                          table: Q,
+                          setTable: V,
+                          onOpenCart: () => De("/cart"),
+                        }),
+                        (0, O.jsx)(Pf, { live: r.live }),
+                      ],
                     }),
-                    (0, O.jsx)(Pf, { live: r.live }),
                   ],
                 })
               : (0, O.jsxs)("div", {
@@ -14414,14 +15212,19 @@ where not exists (select 1 from public.menu_owner where id = 1);
                 })
           : G === "cart"
             ? l
-              ? (0, O.jsx)(wf, {
-                  rest: l.restaurant,
-                  items: l.items,
-                  cart: w.lines,
-                  setCart: I,
-                  table: Q,
-                  setTable: V,
-                  onBack: () => De(`/m/${l.restaurant.slug}`),
+              ? (0, O.jsx)("div", {
+                  className: "cust-theme",
+                  style: themeStyle(l.restaurant),
+                  children: (0, O.jsx)(wf, {
+                    rest: l.restaurant,
+                    items: l.items,
+                    cart: w.lines,
+                    setCart: I,
+                    table: Q,
+                    setTable: V,
+                    onBack: () => De(`/m/${l.restaurant.slug}`),
+                    onOrderPlaced: (slug, cnt, tot) => { try { r.orderPlaced(slug, cnt, tot); } catch {} },
+                  }),
                 })
               : (0, O.jsx)(tr, { text: "\u0644\u062D\u0638\u0629..." })
             : G === "print"
@@ -14448,17 +15251,21 @@ where not exists (select 1 from public.menu_owner where id = 1);
                                 ? (0, O.jsx)(kf, { name: c.restaurant.name, isSuper: c.isSuper, onLogout: ge, go: De })
                                 : null,
                               c.isSuper && !c.restaurant
-                                ? (0, O.jsx)(Lf, {
-                                    restaurants: c.restaurants || [],
-                                    current: "",
-                                    onSwitch: (j) => {
-                                      (v(null), f(j));
-                                    },
-                                    onCreate: $,
-                                    go: De,
-                                    live: r.live,
-                                    onLogout: ge,
-                                  })
+                                ? Y === "owner"
+                                  ? (0, O.jsx)(OwnerDash, { source: r, token: U.token, go: De })
+                                  : (0, O.jsx)(Lf, {
+                                      restaurants: c.restaurants || [],
+                                      current: "",
+                                      onSwitch: (j) => {
+                                        (v(null), f(j));
+                                      },
+                                      onCreate: $,
+                                      go: De,
+                                      live: r.live,
+                                      onLogout: ge,
+                                      onSetPassword: OSP,
+                                      onDeleteRestaurant: ODR,
+                                    })
                                 : Y === "item"
                                   ? (0, O.jsx)(Cf, {
                                       rest: c.restaurant,
@@ -14478,18 +15285,22 @@ where not exists (select 1 from public.menu_owner where id = 1);
                                         live: r.live,
                                         customerUrl: N,
                                       })
-                                    : Y === "stores" && c.isSuper
-                                      ? (0, O.jsx)(Lf, {
-                                          restaurants: c.restaurants,
-                                          current: c.restaurant.slug,
-                                          onSwitch: (j) => {
-                                            (v(null), f(j));
-                                          },
-                                          onCreate: $,
-                                          go: De,
-                                          live: r.live,
-                                          onLogout: ge,
-                                        })
+                                    : Y === "owner" && c.isSuper
+                                      ? (0, O.jsx)(OwnerDash, { source: r, token: U.token, go: De })
+                                      : Y === "stores" && c.isSuper
+                                        ? (0, O.jsx)(Lf, {
+                                            restaurants: c.restaurants,
+                                            current: c.restaurant.slug,
+                                            onSwitch: (j) => {
+                                              (v(null), f(j));
+                                            },
+                                            onCreate: $,
+                                            go: De,
+                                            live: r.live,
+                                            onLogout: ge,
+                                            onSetPassword: OSP,
+                                            onDeleteRestaurant: ODR,
+                                          })
                                       : (0, O.jsx)(Sf, {
                                           rest: c.restaurant,
                                           items: c.items,
@@ -14551,16 +15362,22 @@ where not exists (select 1 from public.menu_owner where id = 1);
             : l
               ? (0, O.jsxs)(O.Fragment, {
                   children: [
-                    (0, O.jsx)(es, {
-                      rest: l.restaurant,
-                      items: l.items,
-                      cart: w.lines,
-                      setCart: I,
-                      table: Q,
-                      setTable: V,
-                      onOpenCart: () => De("/cart"),
+                    (0, O.jsxs)("div", {
+                      className: "cust-theme",
+                      style: themeStyle(l.restaurant),
+                      children: [
+                        (0, O.jsx)(es, {
+                          rest: l.restaurant,
+                          items: l.items,
+                          cart: w.lines,
+                          setCart: I,
+                          table: Q,
+                          setTable: V,
+                          onOpenCart: () => De("/cart"),
+                        }),
+                        (0, O.jsx)(Pf, { live: r.live }),
+                      ],
                     }),
-                    (0, O.jsx)(Pf, { live: r.live }),
                   ],
                 })
               : (0, O.jsx)(tr, { text: "\u0644\u062D\u0638\u0629..." });
