@@ -10020,7 +10020,7 @@ Error generating stack: ` +
       async login(e, t) {
         let n = ut(),
           r = e.trim().toLowerCase();
-        if (r === "@owner" && t === n.ownerPassword) return { token: ff + "~owner", isSuper: !0, slug: null };
+        if ((r === "minamina" || r === "@owner") && t === n.ownerPassword) return { token: ff + "~owner", isSuper: !0, slug: null };
         let l = n.restaurants.find((i) => i.slug === r);
         if (!l || l.password !== t) throw new Error("bad_credentials");
         return { token: ff + "~" + l.slug, isSuper: !1, slug: l.slug };
@@ -12932,7 +12932,7 @@ begin
   end if;
 
   -- \u062D\u0633\u0627\u0628 \u0627\u0644\u0645\u0627\u0644\u0643
-  if v_slug = '@owner' then
+  if v_slug in ('minamina', '@owner') then
     select password_hash into v_hash from public.menu_owner where id = 1;
     if v_hash is null or crypt(coalesce(p_password, ''), v_hash) <> v_hash then
       insert into public.menu_login_attempts (slug) values (v_slug);
@@ -13384,7 +13384,7 @@ where not exists (select 1 from public.menu_owner where id = 1);
       },
       {
         t: "\u0627\u0644\u0635\u0642\u0647\u0645 \u0647\u0646\u0627 \u0648\u0627\u0636\u063A\u0637 \u0627\u062A\u0635\u0627\u0644",
-        d: "\u0628\u0639\u062F \u0627\u0644\u0627\u062A\u0635\u0627\u0644\u060C \u0627\u062F\u062E\u0644 \u0628\u0643\u0648\u062F @owner \u0648\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0627\u0644\u0644\u064A \u0643\u062A\u0628\u062A\u0647\u0627\u060C \u0648\u0623\u0646\u0634\u0626 \u0645\u0637\u0639\u0645 \u0644\u0643\u0644 \u0639\u0645\u064A\u0644. \u0643\u0644 \u0645\u0637\u0639\u0645 \u0628\u064A\u0627\u062E\u062F \u0643\u0648\u062F \u0648\u0644\u064A\u0646\u0643 \u0648 QR \u062E\u0627\u0635 \u0628\u064A\u0647.",
+        d: "\u0628\u0639\u062F \u0627\u0644\u0627\u062A\u0635\u0627\u0644\u060C \u0627\u062F\u062E\u0644 \u0628\u0643\u0648\u062F minamina \u0648\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0627\u0644\u0644\u064A \u0643\u062A\u0628\u062A\u0647\u0627\u060C \u0648\u0623\u0646\u0634\u0626 \u0645\u0637\u0639\u0645 \u0644\u0643\u0644 \u0639\u0645\u064A\u0644. \u0643\u0644 \u0645\u0637\u0639\u0645 \u0628\u064A\u0627\u062E\u062F \u0643\u0648\u062F \u0648\u0644\u064A\u0646\u0643 \u0648 QR \u062E\u0627\u0635 \u0628\u064A\u0647.",
       },
     ];
   function Nf({ cfg: e, onSave: t, go: n, flash: r }) {
