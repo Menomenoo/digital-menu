@@ -9513,6 +9513,8 @@ Error generating stack: ` +
         type: n,
         value: Number.isFinite(r) && r > 0 ? Math.min(n === "percent" ? 100 : 1e6, Math.round(r * 100) / 100) : 0,
         label: typeof t.label == "string" ? t.label.trim().slice(0, 40) : "",
+        scope: t.scope === "category" && typeof t.category == "string" && t.category.trim() ? "category" : "all",
+        category: t.scope === "category" && typeof t.category == "string" ? t.category.trim().slice(0, 40) : "",
       };
     },
     weakPassword = (e) => {
@@ -9551,18 +9553,26 @@ Error generating stack: ` +
         })),
       };
     },
-    activeDiscount = (e) => {
+    activeDiscount = (e, items) => {
       let t = normDiscount(e && e.discount);
-      return t.enabled && t.value > 0 ? t : null;
+      if (!(t.enabled && t.value > 0)) return null;
+      if (t.scope === "category" && Array.isArray(items) && !items.some((i) => i && i.category === t.category))
+        return { ...t, scope: "all", category: "" };
+      return t;
     },
-    discountFor = (e, t) => {
+    discountFor = (e, t, lines, items) => {
       let n = Math.round((Number(t) || 0) * 100) / 100,
-        r = activeDiscount(e);
-      if (!r || n <= 0) return { active: !1, subtotal: n, amount: 0, total: n, label: "", type: "percent", value: 0 };
-      let l = r.type === "percent" ? (n * r.value) / 100 : r.value;
+        r = activeDiscount(e, items);
+      if (!r || n <= 0)
+        return { active: !1, subtotal: n, amount: 0, total: n, label: "", type: "percent", value: 0, scope: "all", category: "", eligible: n };
+      let eligible =
+          r.scope === "category" && Array.isArray(lines)
+            ? Math.round(lines.filter((i) => i && i.category === r.category).reduce((a, i) => a + i.price * i.qty, 0) * 100) / 100
+            : n,
+        l = r.type === "percent" ? (eligible * r.value) / 100 : r.value;
       return (
         (l = Math.round(l * 100) / 100),
-        l > n && (l = n),
+        l > eligible && (l = eligible),
         l < 0 && (l = 0),
         {
           active: l > 0,
@@ -9572,6 +9582,9 @@ Error generating stack: ` +
           label: r.label,
           type: r.type,
           value: r.value,
+          scope: r.scope,
+          category: r.category,
+          eligible,
         }
       );
     },
@@ -9582,8 +9595,9 @@ Error generating stack: ` +
         /[0-9\u0660-\u0669]|%|\u066A/.test(n);
     },
     discountLabel = (e) => {
-      let t = e && e.label ? e.label : "خصم";
-      return e && e.type === "percent" ? `${t} (${e.value}%)` : t;
+      let t = e && e.label ? e.label : "خصم",
+        base = e && e.type === "percent" ? `${t} (${e.value}%)` : t;
+      return e && e.scope === "category" && e.category ? `${base} على قسم ${e.category}` : base;
     },
     B0 = (e) => String(e || "").replace(/[^0-9]/g, ""),
     P0 = (e) => {
@@ -9600,7 +9614,7 @@ Error generating stack: ` +
         : "";
     },
     Wo = (e, t) => `https://wa.me/${P0(e)}?text=${encodeURIComponent(t)}`,
-    pf = (e, t, n) => {
+    pf = (e, t, n, items) => {
       let r = t.reduce((i, a) => i + a.price * a.qty, 0),
         l = [];
       return (
@@ -9619,7 +9633,7 @@ Error generating stack: ` +
         }),
         l.push("\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501"),
         (() => {
-          let d0 = discountFor(e, r);
+          let d0 = discountFor(e, r, t, items);
           if (!d0.active) {
             l.push(`\u{1F4B0} *\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A: ${_e(d0.total, e.currency)}*`);
             return;
@@ -10207,7 +10221,7 @@ Error generating stack: ` +
           discount: normDiscount(
             i.discount && typeof i.discount == "object"
               ? i.discount
-              : { enabled: i.discount_enabled, type: i.discount_type, value: i.discount_value, label: i.discount_label },
+              : { enabled: i.discount_enabled, type: i.discount_type, value: i.discount_value, label: i.discount_label, scope: i.discount_scope, category: i.discount_category },
           ),
           isBusy: !!i.is_busy,
           isPublished: i.is_published !== !1,
@@ -10286,7 +10300,9 @@ Error generating stack: ` +
               ((s.discount_enabled = !!a.discount.enabled),
               (s.discount_type = a.discount.type === "amount" ? "amount" : "percent"),
               (s.discount_value = Number(a.discount.value) || 0),
-              (s.discount_label = a.discount.label || "")),
+              (s.discount_label = a.discount.label || ""),
+              (s.discount_scope = a.discount.scope === "category" ? "category" : "all"),
+              (s.discount_category = a.discount.scope === "category" ? a.discount.category || "" : "")),
             a.isBusy !== void 0 && (s.is_busy = a.isBusy),
             a.isPublished !== void 0 && (s.is_published = a.isPublished));
           let m = n(await t("menu_restaurant_save", { p_token: i, p_payload: s }));
@@ -10363,6 +10379,7 @@ Error generating stack: ` +
                 {
                   key: _,
                   itemId: c.id,
+                  category: c.category,
                   name: c.name,
                   size: h,
                   price: v,
@@ -10439,8 +10456,8 @@ Error generating stack: ` +
             })
           : null,
         (() => {
-          let d0 = activeDiscount(e);
-          return d0 && !bannerMentionsDiscount(e.banner)
+          let d0 = activeDiscount(e, t);
+          return d0 && (!bannerMentionsDiscount(e.banner) || d0.scope === "category")
             ? (0, x.jsx)("div", {
                 className: "wrap",
                 children: (0, x.jsxs)("div", {
@@ -10454,7 +10471,9 @@ Error generating stack: ` +
                         (0, x.jsx)("span", {
                           className: "ds",
                           children:
-                            "\u0628\u064A\u062A\u062E\u0635\u0645 \u0623\u0648\u062A\u0648\u0645\u0627\u062A\u064A\u0643 \u0645\u0646 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0637\u0644\u0628",
+                            d0.scope === "category"
+                              ? `بيتخصم أوتوماتيك على أصناف قسم ${d0.category} بس`
+                              : "\u0628\u064A\u062A\u062E\u0635\u0645 \u0623\u0648\u062A\u0648\u0645\u0627\u062A\u064A\u0643 \u0645\u0646 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0637\u0644\u0628",
                         }),
                       ],
                     }),
@@ -10626,7 +10645,7 @@ Error generating stack: ` +
                           }),
                           (0, x.jsx)("span", {
                             className: "tot",
-                            children: _e(discountFor(e, f).total, e.currency),
+                            children: _e(discountFor(e, f, n, t).total, e.currency),
                           }),
                         ],
                       }),
@@ -10807,7 +10826,7 @@ Error generating stack: ` +
       [y, u] = Ke.default.useState(""),
       [f, c] = Ke.default.useState(null),
       v = n.reduce((d, k) => d + k.price * k.qty, 0),
-      disc = discountFor(e, v),
+      disc = discountFor(e, v, n, t),
       h = (d, k) => r((C) => C.map((L) => (L.key === d ? { ...L, qty: L.qty + k } : L)).filter((L) => L.qty > 0)),
       _ = t.filter((d) => d.available && !n.some((k) => k.itemId === d.id)).slice(0, 3),
       g = () => {
@@ -10848,7 +10867,7 @@ Error generating stack: ` +
             return;
           }
         }
-        let k = pf(e, n, d),
+        let k = pf(e, n, d, t),
           C = Wo(e.whatsapp, k),
           L = !1;
         try {
@@ -11080,6 +11099,7 @@ Error generating stack: ` +
                                           {
                                             key: L,
                                             itemId: d.id,
+                                            category: d.category,
                                             name: d.name,
                                             size: C,
                                             price: k,
@@ -12123,7 +12143,7 @@ Error generating stack: ` +
       r
     );
   }
-  function Ef({ rest: e, onSave: t, onChangePassword: n, go: r, flash: l, live: i, customerUrl: a }) {
+  function Ef({ rest: e, items: discItems, onSave: t, onChangePassword: n, go: r, flash: l, live: i, customerUrl: a }) {
     let [o, s] = H.default.useState(e.name),
       [m, S] = H.default.useState(e.tagline),
       [b, w] = H.default.useState(e.whatsapp),
@@ -12136,7 +12156,11 @@ Error generating stack: ` +
       [d, k] = H.default.useState(""),
       [C, L] = H.default.useState(!1),
       [I, V] = H.default.useState(""),
-      [disc0, setDisc0] = H.default.useState(() => normDiscount(e.discount)),
+      discCats = Array.from(new Set((discItems || []).map((Y) => Y.category).filter(Boolean))),
+      [disc0, setDisc0] = H.default.useState(() => {
+        let d = normDiscount(e.discount);
+        return d.scope === "category" && !discCats.includes(d.category) ? { ...d, scope: "all", category: "" } : d;
+      }),
       [discErr, setDiscErr] = H.default.useState(""),
       [qrDesign, setQrDesign] = H.default.useState(() => qrDesignLoad(e.slug)),
       [qrNote, setQrNote] = H.default.useState(""),
@@ -12514,6 +12538,41 @@ Error generating stack: ` +
                           ],
                         }),
                         (0, p.jsx)(ye, {
+                          label: "الخصم على",
+                          children: (0, p.jsxs)("div", {
+                            className: "segmented",
+                            children: [
+                              (0, p.jsx)("button", {
+                                type: "button",
+                                className: disc0.scope !== "category" ? "on" : "",
+                                onClick: () => setDisc0({ ...disc0, scope: "all", category: "" }),
+                                children: "كل المنيو",
+                              }),
+                              (0, p.jsx)("button", {
+                                type: "button",
+                                className: disc0.scope === "category" ? "on" : "",
+                                onClick: () =>
+                                  discCats.length
+                                    ? setDisc0({ ...disc0, scope: "category", category: discCats.includes(disc0.category) ? disc0.category : discCats[0] })
+                                    : setDiscErr("مفيش أقسام في المنيو لسه — ضيف أصناف بأقسام الأول، والخصم هيبقى على كل المنيو."),
+                                children: "قسم معين",
+                              }),
+                            ],
+                          }),
+                        }),
+                        disc0.scope === "category"
+                          ? (0, p.jsx)(ye, {
+                              label: "اختار القسم",
+                              hint: "الخصم هيتحسب على أصناف القسم ده بس في السلة ورسالة الواتساب",
+                              children: (0, p.jsx)("select", {
+                                className: "input",
+                                value: discCats.includes(disc0.category) ? disc0.category : discCats[0] || "",
+                                onChange: (Y) => setDisc0({ ...disc0, scope: "category", category: Y.target.value }),
+                                children: discCats.map((Y) => (0, p.jsx)("option", { value: Y, children: Y }, Y)),
+                              }),
+                            })
+                          : null,
+                        (0, p.jsx)(ye, {
                           label:
                             disc0.type === "percent"
                               ? "\u0646\u0633\u0628\u0629 \u0627\u0644\u062E\u0635\u0645 (%)"
@@ -12550,7 +12609,9 @@ Error generating stack: ` +
                         (0, p.jsx)("p", {
                           className: "hint",
                           children:
-                            "\u0627\u0644\u062E\u0635\u0645 \u0628\u064A\u062A\u062D\u0633\u0628 \u0639\u0644\u0649 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0633\u0644\u0629\u060C \u0648\u0628\u064A\u0638\u0647\u0631 \u062A\u062D\u062A \u0627\u0644\u0628\u0627\u0646\u0631 \u0648\u0641\u064A \u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628.",
+                            disc0.scope === "category"
+                              ? `الخصم بيتحسب على أصناف قسم ${disc0.category} بس، وبيظهر تحت البانر وفي رسالة الواتساب.`
+                              : "\u0627\u0644\u062E\u0635\u0645 \u0628\u064A\u062A\u062D\u0633\u0628 \u0639\u0644\u0649 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0633\u0644\u0629\u060C \u0648\u0628\u064A\u0638\u0647\u0631 \u062A\u062D\u062A \u0627\u0644\u0628\u0627\u0646\u0631 \u0648\u0641\u064A \u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628.",
                         }),
                       ],
                     })
@@ -12569,7 +12630,7 @@ Error generating stack: ` +
                       setDiscErr("\u0634\u063A\u0651\u0644\u062A \u0627\u0644\u062E\u0635\u0645 \u0628\u0633 \u0627\u0644\u0642\u064A\u0645\u0629 \u0635\u0641\u0631 \u0623\u0648 \u0641\u0627\u0636\u064A\u0629 \u2014 \u0627\u0643\u062A\u0628 \u0642\u064A\u0645\u0629 \u0627\u0644\u062E\u0635\u0645 \u0627\u0644\u0623\u0648\u0644 \u0648\u0628\u0639\u062F\u064A\u0646 \u0627\u062D\u0641\u0638.");
                       return;
                     }
-                    (setDiscErr(""), t({ discount: normDiscount(disc0) }));
+                    (setDiscErr(""), t({ discount: normDiscount(disc0.scope === "category" && !discCats.includes(disc0.category) ? { ...disc0, scope: "all", category: "" } : disc0) }));
                   },
                   children: "\u062D\u0641\u0638 \u0627\u0644\u062E\u0635\u0645",
                 }),
@@ -12946,6 +13007,8 @@ create table if not exists public.menu_restaurants (
   discount_type    text not null default 'percent',
   discount_value   numeric(10,2) not null default 0,
   discount_label   text not null default '',
+  discount_scope   text not null default 'all',
+  discount_category text not null default '',
   is_busy       boolean not null default false,
   is_published  boolean not null default true,
   sort_order    integer not null default 100,
@@ -12958,6 +13021,8 @@ alter table public.menu_restaurants add column if not exists discount_enabled bo
 alter table public.menu_restaurants add column if not exists discount_type    text not null default 'percent';
 alter table public.menu_restaurants add column if not exists discount_value   numeric(10,2) not null default 0;
 alter table public.menu_restaurants add column if not exists discount_label   text not null default '';
+alter table public.menu_restaurants add column if not exists discount_scope   text not null default 'all';
+alter table public.menu_restaurants add column if not exists discount_category text not null default '';
 
 -- \u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0645\u0631\u0648\u0631 (\u0645\u0634\u0641\u0651\u0631\u0629). \u0627\u0644\u062C\u062F\u0648\u0644 \u062F\u0647 \u0645\u0642\u0641\u0648\u0644 \u062A\u0645\u0627\u0645\u0627\u064B \u0639\u0644\u0649 \u0627\u0644\u0640 API:
 -- \u0645\u0641\u064A\u0634 \u0623\u064A policy\u060C \u0641\u0645\u062D\u062F\u0634 \u064A\u0642\u062F\u0631 \u064A\u0642\u0631\u0623\u0647 \u0628\u0627\u0644\u0640 anon key.
@@ -13310,6 +13375,20 @@ begin
                          else discount_value end,
     discount_label = case when p_payload ? 'discount_label'
                           then left(coalesce(p_payload->>'discount_label', ''), 40) else discount_label end,
+    discount_scope = case when p_payload ? 'discount_scope' then
+                           case when p_payload->>'discount_scope' = 'category'
+                                 and exists (select 1 from public.menu_items mi
+                                              where mi.restaurant_id = v_rid
+                                                and mi.category = left(btrim(coalesce(p_payload->>'discount_category', '')), 40))
+                                then 'category' else 'all' end
+                          else discount_scope end,
+    discount_category = case when p_payload ? 'discount_scope' then
+                              case when p_payload->>'discount_scope' = 'category'
+                                    and exists (select 1 from public.menu_items mi
+                                                 where mi.restaurant_id = v_rid
+                                                   and mi.category = left(btrim(coalesce(p_payload->>'discount_category', '')), 40))
+                                   then left(btrim(coalesce(p_payload->>'discount_category', '')), 40) else '' end
+                             else discount_category end,
     is_busy   = coalesce((p_payload->>'is_busy')::boolean, is_busy),
     is_published = coalesce((p_payload->>'is_published')::boolean, is_published),
     updated_at = now()
@@ -13476,7 +13555,7 @@ begin
     currency = coalesce(nullif(btrim(coalesce(p_payload->>'currency', '')), ''), currency),
     logo_url = nullif(btrim(coalesce(p_payload->>'logo', '')), ''),
     banner = case when p_payload ? 'banner' then p_payload->'banner' else banner end,
-    discount_enabled = false, discount_type = 'percent', discount_value = 0, discount_label = '',
+    discount_enabled = false, discount_type = 'percent', discount_value = 0, discount_label = '', discount_scope = 'all', discount_category = '',
     is_busy = false, is_published = true, sort_order = 1, updated_at = now()
   where id = v_rest.id;
 
@@ -13544,7 +13623,15 @@ begin
       'logo', v_rest.logo_url, 'banner', v_rest.banner, 'is_busy', v_rest.is_busy,
       'discount', jsonb_build_object(
         'enabled', v_rest.discount_enabled, 'type', v_rest.discount_type,
-        'value', v_rest.discount_value, 'label', v_rest.discount_label)),
+        'value', v_rest.discount_value, 'label', v_rest.discount_label,
+        'scope', case when v_rest.discount_scope = 'category'
+                       and exists (select 1 from public.menu_items mi
+                                    where mi.restaurant_id = v_rest.id and mi.category = v_rest.discount_category)
+                      then 'category' else 'all' end,
+        'category', case when v_rest.discount_scope = 'category'
+                          and exists (select 1 from public.menu_items mi
+                                       where mi.restaurant_id = v_rest.id and mi.category = v_rest.discount_category)
+                         then v_rest.discount_category else '' end)),
     'items', v_items);
 end $$;
 
@@ -14319,6 +14406,7 @@ where not exists (select 1 from public.menu_owner where id = 1);
                                   : Y === "settings"
                                     ? (0, O.jsx)(Ef, {
                                         rest: c.restaurant,
+                                        items: c.items,
                                         onSave: T,
                                         onChangePassword: X,
                                         go: De,
